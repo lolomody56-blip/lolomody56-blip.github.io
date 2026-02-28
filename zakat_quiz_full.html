@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الزكاة الشاملة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --gold-dark: #8B6914;
+    --emerald: #0D5C3A;
+    --emerald-light: #1A8A5A;
+    --emerald-dark: #083D27;
+    --cream: #FDF8ED;
+    --text-dark: #1A1205;
+    --text-mid: #3D2E0A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--emerald-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px 16px 40px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(201,168,76,0.04) 0, rgba(201,168,76,0.04) 1px, transparent 0, transparent 50%),
+      repeating-linear-gradient(-45deg, rgba(201,168,76,0.04) 0, rgba(201,168,76,0.04) 1px, transparent 0, transparent 50%);
+    background-size: 30px 30px;
+    pointer-events: none;
+  }
+
+  .game-container { width: 100%; max-width: 750px; position: relative; z-index: 1; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 24px; animation: slideDown 0.8s ease; }
+  .header .sub { font-size: 12px; color: var(--gold); letter-spacing: 4px; font-weight: 700; margin-bottom: 6px; }
+  .header h1 { font-family: 'Amiri', serif; font-size: 42px; color: var(--cream); text-shadow: 0 2px 20px rgba(201,168,76,0.3); }
+  .header .tagline { font-size: 14px; color: rgba(240,208,128,0.7); margin-top: 4px; }
+
+  /* HUD */
+  .hud {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 12px 20px;
+    background: rgba(8,61,39,0.8);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    gap: 12px;
+  }
+  .hud-item { display: flex; flex-direction: column; align-items: center; min-width: 60px; }
+  .hud-label { font-size: 10px; color: var(--gold); letter-spacing: 2px; font-weight: 700; }
+  .hud-value { font-size: 26px; font-weight: 800; color: var(--cream); line-height: 1.2; }
+  .hud-value.streak { color: #FF8C42; }
+
+  .progress-wrap { flex: 1; }
+  .progress-info { font-size: 11px; color: rgba(253,248,237,0.55); text-align: center; margin-bottom: 5px; }
+  .progress-bg { height: 8px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); border-radius: 999px; transition: width 0.5s ease; }
+
+  /* Section label ribbon */
+  .section-ribbon {
+    text-align: center;
+    margin-bottom: 14px;
+    animation: fadeIn 0.4s ease;
+  }
+  .section-ribbon span {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: white;
+    padding: 5px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* Card */
+  .card {
+    background: linear-gradient(148deg, rgba(253,248,237,0.98), rgba(244,233,205,0.98));
+    border-radius: 20px;
+    padding: 32px 36px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(201,168,76,0.35);
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 0.35s ease;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+  }
+
+  /* Welcome */
+  .welcome-body { text-align: center; padding: 30px 10px; }
+  .welcome-icon { font-size: 64px; display: block; margin-bottom: 16px; }
+  .welcome-title { font-family: 'Amiri', serif; font-size: 30px; color: var(--text-dark); margin-bottom: 10px; }
+  .welcome-desc { color: #555; font-size: 15px; line-height: 1.75; max-width: 440px; margin: 0 auto 24px; }
+
+  .sections-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+    text-align: right;
+  }
+  @media(max-width:480px){ .sections-grid { grid-template-columns: 1fr; } }
+
+  .section-chip {
+    background: rgba(13,92,58,0.07);
+    border: 1px solid rgba(13,92,58,0.18);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    color: var(--emerald);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-chip .num { background: var(--emerald); color: var(--gold-light); border-radius: 50%; width: 22px; height: 22px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; }
+
+  .start-btn {
+    padding: 18px 54px;
+    background: linear-gradient(135deg, var(--emerald-dark), var(--emerald-light));
+    border: none; border-radius: 14px;
+    color: var(--gold-light);
+    font-family: 'Tajawal', sans-serif; font-size: 18px; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 20px rgba(13,92,58,0.4);
+  }
+  .start-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(13,92,58,0.5); }
+
+  /* Question */
+  .q-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .category-badge { display:inline-block; padding:4px 14px; background:var(--emerald); color:var(--gold-light); border-radius:999px; font-size:12px; font-weight:700; }
+  .q-num { font-size:13px; color:var(--gold-dark); font-weight:700; }
+
+  .q-text {
+    font-family: 'Amiri', serif;
+    font-size: 21px;
+    color: var(--text-dark);
+    line-height: 1.75;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px dashed rgba(201,168,76,0.4);
+  }
+
+  /* Options */
+  .options-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  @media(max-width:500px){ .options-grid { grid-template-columns:1fr; } }
+
+  .opt-btn {
+    background: white;
+    border: 2px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14.5px;
+    color: var(--text-dark);
+    cursor: pointer;
+    text-align: right;
+    transition: all 0.18s ease;
+    display: flex; align-items: center; gap: 10px;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(201,168,76,0.07); transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.09); }
+  .opt-letter { width:28px; height:28px; border-radius:50%; background:rgba(201,168,76,0.15); color:var(--gold-dark); font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+  .opt-btn.correct { background:#d4f8e8; border-color:#2eb86a; color:#0d5c3a; animation: pulse-green 0.4s ease; }
+  .opt-btn.correct .opt-letter { background:#2eb86a; color:white; }
+  .opt-btn.wrong { background:#fde8e8; border-color:#e03c3c; color:#7a1010; animation: shake 0.4s ease; }
+  .opt-btn.wrong .opt-letter { background:#e03c3c; color:white; }
+  .opt-btn:disabled { cursor:not-allowed; }
+
+  /* Feedback */
+  .feedback { margin-top:18px; padding:14px 18px; border-radius:12px; display:none; animation:slideUp 0.3s ease; }
+  .feedback.show { display:block; }
+  .feedback.ok { background:#d4f8e8; border:1px solid #2eb86a; }
+  .feedback.fail { background:#fde8e8; border:1px solid #e03c3c; }
+  .fb-title { font-weight:800; font-size:15px; margin-bottom:5px; }
+  .ok .fb-title { color:#0d5c3a; }
+  .fail .fb-title { color:#7a1010; }
+  .fb-body { font-size:13.5px; color:var(--text-mid); line-height:1.65; }
+  .correct-pill { display:inline-block; background:rgba(46,184,106,0.15); border-right:3px solid #2eb86a; padding:5px 10px; border-radius:5px; margin-top:8px; font-weight:700; font-size:13.5px; color:#0a4a2c; }
+
+  /* Next btn */
+  .next-btn {
+    display:none; width:100%; margin-top:18px; padding:15px;
+    background:linear-gradient(135deg, var(--emerald), var(--emerald-light));
+    border:none; border-radius:12px;
+    color:var(--gold-light); font-family:'Tajawal',sans-serif; font-size:16px; font-weight:700;
+    cursor:pointer; letter-spacing:1px; transition:all 0.2s ease; position:relative;
+  }
+  .next-btn::after { content:'←'; position:absolute; left:20px; top:50%; transform:translateY(-50%); font-size:18px; }
+  .next-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(13,92,58,0.4); }
+  .next-btn.show { display:block; }
+  .next-btn.last { background:linear-gradient(135deg,#8b6914,#daa520); }
+
+  /* Results */
+  .results-body { text-align:center; padding:40px 20px; }
+  .trophy { font-size:68px; display:block; margin-bottom:14px; animation:bounce 0.7s ease; }
+  .res-title { font-family:'Amiri',serif; font-size:32px; color:var(--text-dark); margin-bottom:6px; }
+  .res-sub { color:var(--emerald); font-size:13px; font-weight:700; margin-bottom:20px; }
+  .score-big { font-size:70px; font-weight:800; color:var(--emerald); line-height:1; }
+  .score-of { color:#888; font-size:14px; margin-top:4px; margin-bottom:22px; }
+
+  .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+  .stat-box { background:var(--cream); border:1px solid rgba(201,168,76,0.3); border-radius:12px; padding:14px 8px; }
+  .stat-n { font-size:26px; font-weight:800; color:var(--emerald); }
+  .stat-l { font-size:11px; color:#666; margin-top:2px; }
+
+  .section-results { margin-bottom:22px; text-align:right; }
+  .section-results h4 { font-size:14px; color:var(--gold-dark); font-weight:700; margin-bottom:10px; padding-bottom:6px; border-bottom:1px dashed rgba(201,168,76,0.3); }
+  .section-row { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--text-mid); padding:5px 0; border-bottom:1px solid rgba(0,0,0,0.05); }
+  .section-row .sname { font-weight:600; }
+  .section-row .sbar-wrap { flex:1; margin:0 12px; height:6px; background:rgba(0,0,0,0.08); border-radius:99px; overflow:hidden; }
+  .section-row .sbar-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--emerald),var(--emerald-light)); transition:width 1s ease; }
+  .section-row .spct { font-weight:700; color:var(--emerald); min-width:36px; text-align:left; }
+
+  .res-msg { background:linear-gradient(135deg,rgba(13,92,58,0.07),rgba(201,168,76,0.07)); border:1px dashed rgba(201,168,76,0.5); border-radius:12px; padding:14px 18px; font-family:'Amiri',serif; font-size:16px; color:var(--text-mid); line-height:1.75; margin-bottom:22px; }
+
+  .restart-btn { padding:15px 40px; background:linear-gradient(135deg,var(--gold-dark),var(--gold)); border:none; border-radius:12px; color:white; font-family:'Tajawal',sans-serif; font-size:16px; font-weight:700; cursor:pointer; transition:all 0.2s ease; }
+  .restart-btn:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(139,105,20,0.4); }
+
+  /* Stars */
+  .stars-wrap { position:fixed; inset:0; pointer-events:none; z-index:99; }
+  .star { position:absolute; font-size:18px; animation:starFall 1.6s ease forwards; opacity:0; }
+
+  /* Animations */
+  @keyframes slideDown { from{opacity:0;transform:translateY(-28px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0;transform:scale(0.97)} to{opacity:1;transform:scale(1)} }
+  @keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+  @keyframes pulse-green { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  @keyframes starFall { 0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1)} 100%{opacity:0;transform:translateY(130px) rotate(400deg) scale(0.2)} }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-20px)} 60%{transform:translateY(-8px)} }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <div class="header">
+    <div class="sub">اختبار تعليمي شامل</div>
+    <h1>🌙 لعبة الزكاة</h1>
+    <div class="tagline">كل مسألة في النص لها سؤال</div>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud" id="hud">
+    <div class="hud-item">
+      <div class="hud-label">النقاط</div>
+      <div class="hud-value" id="scoreVal">0</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-info" id="progText">السؤال 1 من 50</div>
+      <div class="progress-bg"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">تتالي</div>
+      <div class="hud-value streak" id="streakVal">0</div>
+    </div>
+  </div>
+
+  <!-- Section ribbon -->
+  <div class="section-ribbon hidden" id="secRibbon"><span id="secName"></span></div>
+
+  <!-- Welcome -->
+  <div class="card" id="welcomeScreen">
+    <div class="welcome-body">
+      <span class="welcome-icon">📖</span>
+      <h2 class="welcome-title">لعبة الزكاة الشاملة</h2>
+      <p class="welcome-desc">
+        هذه اللعبة تغطي <strong>كل فقرة</strong> في النص من أول كلمة إلى آخرها.<br>
+        <strong>50 سؤالاً</strong> موزعة على 7 محاور رئيسية.
+      </p>
+      <div class="sections-grid">
+        <div class="section-chip"><span class="num">1</span> أنواع الأموال الزكوية</div>
+        <div class="section-chip"><span class="num">2</span> مقادير الأنصبة</div>
+        <div class="section-chip"><span class="num">3</span> شروط وجوب الزكاة</div>
+        <div class="section-chip"><span class="num">4</span> مصارف الزكاة (8 أصناف)</div>
+        <div class="section-chip"><span class="num">5</span> من لا يُصرف لهم الزكاة</div>
+        <div class="section-chip"><span class="num">6</span> فوائد الزكاة ووعيد تاركها</div>
+        <div class="section-chip"><span class="num">7</span> التنبيهات الاثنا عشر</div>
+      </div>
+      <button class="start-btn" onclick="startGame()">🚀 ابدأ الاختبار الشامل</button>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="card hidden" id="quizScreen">
+    <div class="q-meta">
+      <span class="category-badge" id="catBadge">-</span>
+      <span class="q-num" id="qNum">السؤال 1</span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options-grid" id="optsGrid"></div>
+    <div class="feedback" id="feedbackBox">
+      <div class="fb-title" id="fbTitle"></div>
+      <div class="fb-body" id="fbBody"></div>
+      <div class="correct-pill hidden" id="correctPill"></div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">السؤال التالي</button>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="resultsScreen">
+    <div class="results-body">
+      <span class="trophy" id="resTrophy">🏆</span>
+      <h2 class="res-title" id="resTitle">أحسنت!</h2>
+      <div class="res-sub" id="resSub">نتيجتك النهائية</div>
+      <div class="score-big" id="resBigScore">0</div>
+      <div class="score-of" id="resScoreOf">نقطة من أصل 500</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-n" id="stCorrect">0</div><div class="stat-l">✅ صحيحة</div></div>
+        <div class="stat-box"><div class="stat-n" id="stWrong">0</div><div class="stat-l">❌ خاطئة</div></div>
+        <div class="stat-box"><div class="stat-n" id="stAcc">0%</div><div class="stat-l">🎯 الدقة</div></div>
+      </div>
+      <div class="section-results">
+        <h4>📊 أداؤك في كل محور</h4>
+        <div id="sectionResultsRows"></div>
+      </div>
+      <div class="res-msg" id="resMsg"></div>
+      <button class="restart-btn" onclick="restartGame()">🔄 العب مرة أخرى</button>
+    </div>
+  </div>
+</div>
+
+<div class="stars-wrap" id="starsWrap"></div>
+
+<script>
+const LETTERS = ['أ','ب','ج','د'];
+
+// ===================== QUESTIONS =====================
+const questions = [
+
+  // ===== محور 1: أنواع الأموال الزكوية =====
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "الأثمان",
+    text: "ما الدليل القرآني على وجوب الزكاة في الذهب والفضة؟",
+    opts: ["سورة البقرة آية 261", "سورة التوبة آية 34", "سورة الأعراف آية 156", "سورة التوبة آية 60"],
+    correct: 1,
+    exp: "الدليل قوله تعالى: ﴿وَالَّذِينَ يَكْنِزُونَ الذَّهَبَ وَالْفِضَّةَ وَلَا يُنْفِقُونَهَا فِي سَبِيلِ اللَّهِ فَبَشِّرْهُمْ بِعَذَابٍ أَلِيمٍ﴾ [التوبة: 34]."
+  },
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "الأثمان",
+    text: "ما المراد بـ'حق' الذهب والفضة في حديث أبي هريرة: 'لا يُؤدي منها حقها'؟",
+    opts: ["الهبة للفقراء", "الزكاة المفروضة", "النفقة على الأهل", "التصدق في رمضان"],
+    correct: 1,
+    exp: "المراد بحقها الزكاة، لأنه ورد في رواية أخرى: 'ما من صاحب كنز لا يؤدي زكاته'."
+  },
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "عروض التجارة",
+    text: "ما تعريف عروض التجارة؟",
+    opts: ["البضائع الغذائية فقط", "كل ما أُعِدَّ للتكسب والتجارة من عقار وحيوان وطعام وسيارات وغيرها", "العملات الأجنبية فقط", "المواد الخام قبل تصنيعها"],
+    correct: 1,
+    exp: "عروض التجارة هي كل ما أُعِدَّ للتكسب والتجارة من عقار وحيوان وطعام وشراب وسيارات وغيرها من أصناف المال."
+  },
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "عروض التجارة",
+    text: "كيف يُقوِّم صاحب عروض التجارة ماله لإخراج الزكاة؟",
+    opts: ["بثمن الشراء الأصلي", "بالقيمة السوقية عند رأس الحول", "بمتوسط الثمنين", "بأعلى قيمة وصلت إليها خلال الحول"],
+    correct: 1,
+    exp: "يُقوِّمها صاحبها بما تساوي عند رأس الحول ويُخرج ربع عشر قيمتها سواء كانت أقل أو أكثر من ثمن الشراء."
+  },
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "عروض التجارة",
+    text: "ماذا يجب على أصحاب المحلات التجارية عند حساب الزكاة؟",
+    opts: ["إحصاء البضائع الكبيرة فقط", "إحصاء البضائع إحصاءً دقيقاً شاملاً للصغير والكبير", "الاعتماد على تقدير تقريبي", "لا يجب عليهم شيء طالما يدفعون الضريبة"],
+    correct: 1,
+    exp: "يجب على أصحاب المحلات التجارية أن يُحصوا ما في محلاتهم من البضائع إحصاءً دقيقاً شاملاً للصغير والكبير ويُخرجوا زكاتها."
+  },
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "بهيمة الأنعام",
+    text: "ما شرط وجوب الزكاة في بهيمة الأنعام (الإبل والغنم)؟",
+    opts: ["أن تكون للبيع فقط", "أن تكون سائمة وأُعِدَّت للدَّرِّ والنسل وبلغت نصاباً", "أن يكون عددها فوق مئة", "أن تكون مملوكة لمزارع متخصص"],
+    correct: 1,
+    exp: "يُشترط أن تكون سائمة (ترعى الكلأ) وأُعِدَّت للدَّرِّ والنسل وبلغت نصاباً."
+  },
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "بهيمة الأنعام",
+    text: "ما تعريف السائمة؟",
+    opts: ["الحيوان الذي يُباع ويُشترى", "الحيوان الذي يرعى العشب كل السنة أو أكثرها", "الحيوان المُعَلَّف من مال صاحبه", "الحيوان المخصص للحمل والنقل"],
+    correct: 1,
+    exp: "السائمة هي التي ترعى العشب كل السنة أو أكثرها، فإن لم تكن سائمة فلا زكاة فيها إلا أن تكون للتجارة."
+  },
+  {
+    section: "أنواع الأموال الزكوية",
+    cat: "بهيمة الأنعام",
+    text: "إذا أُعِدَّت بهيمة الأنعام للبيع والشراء (للتكسب) فكيف تُزكَّى؟",
+    opts: ["تُزكَّى زكاة الأنعام العادية", "تُزكَّى زكاة عروض التجارة", "لا زكاة فيها", "تُزكَّى نصف الزكاة"],
+    correct: 1,
+    exp: "إذا أُعِدَّت للتكسب بالبيع والشراء فهي عروض تجارة تُزكَّى زكاة العروض سواء كانت سائمة أو معلوفة."
+  },
+
+  // ===== محور 2: مقادير الأنصبة =====
+  {
+    section: "مقادير الأنصبة",
+    cat: "الحبوب والثمار",
+    text: "كم نصاب الحبوب والثمار الذي تجب فيه الزكاة؟",
+    opts: ["ثلاثة أوسق = 400 كيلو", "خمسة أوسق = 612 كيلوجراماً", "عشرة أوسق = 1000 كيلو", "وسقان = 200 كيلو"],
+    correct: 1,
+    exp: "نصاب الحبوب والثمار خمسة أوسق وتساوي 612 كيلوجراماً من البُر الجيد."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "الحبوب والثمار",
+    text: "ما مقدار زكاة الحبوب المسقية بالمطر أو العيون؟",
+    opts: ["ربع العشر 2.5%", "نصف العشر 5%", "العشر كاملاً 10%", "الثمن 12.5%"],
+    correct: 2,
+    exp: "فيما سقت السماء أو العيون يجب العشر كاملاً (10%)، أما ما سُقي بكلفة فنصف العشر (5%)."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "الحبوب والثمار",
+    text: "ما مقدار زكاة الأرض المروية بالآلات والتكاليف؟",
+    opts: ["العشر 10%", "ربع العشر 2.5%", "نصف العشر 5%", "الخُمس 20%"],
+    correct: 2,
+    exp: "ما سُقي بكلفة ففيه نصف العشر (5%)، لأن التكاليف تُخفف مقدار الزكاة."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "الأثمان",
+    text: "كم نصاب الذهب وما مقداره بالجرامات؟",
+    opts: ["15 ديناراً = 65 جراماً", "20 ديناراً = 85 جراماً", "25 ديناراً = 100 جرام", "10 دنانير = 42 جراماً"],
+    correct: 1,
+    exp: "نصاب الذهب عشرون ديناراً وتساوي 85 جراماً، وفيه ربع العشر (2.5%)."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "الأثمان",
+    text: "كم نصاب الفضة بالجرامات؟",
+    opts: ["400 جرام", "500 جرام", "595 جراماً", "700 جرام"],
+    correct: 2,
+    exp: "نصاب الفضة خمس أوراق وتساوي 595 جراماً، وفيها ربع العشر (2.5%)."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "الأثمان",
+    text: "ما نصاب الأوراق النقدية وكم مقدار زكاتها؟",
+    opts: ["ما يعادل نصاب الذهب أو الفضة، وفيها ربع العشر 2.5%", "ألف ريال بأي عملة، وفيها 5%", "ما يعادل نصاب الذهب فقط، وفيها 3%", "لا نصاب محدد للأوراق النقدية"],
+    correct: 0,
+    exp: "نصاب الأوراق النقدية ما يعادل قيمة أحد النصابين (الذهب أو الفضة)، وفيها ربع العشر (2.5%)."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "بهيمة الأنعام",
+    text: "ما أقل نصاب الإبل وما الواجب فيه؟",
+    opts: ["عشر إبل وفيها بعيران", "خمس إبل وفيها شاة", "ثلاثون إبلاً وفيها بنت مخاض", "خمس عشرة وفيها تبيع"],
+    correct: 1,
+    exp: "أقل نصاب الإبل خمس، وفيها شاة."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "بهيمة الأنعام",
+    text: "ما أقل نصاب البقر وما الواجب فيه؟",
+    opts: ["عشرة أبقار وفيها عجل", "عشرون بقرة وفيها تبيعان", "ثلاثون بقرة وفيها تبيع", "خمس بقرات وفيها شاة"],
+    correct: 2,
+    exp: "أقل نصاب البقر ثلاثون، وفيها تبيع (ما له سنة)."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "بهيمة الأنعام",
+    text: "ما أقل نصاب الغنم وما الواجب فيه؟",
+    opts: ["عشرون شاة وفيها شاة", "ثلاثون شاة وفيها نعجة", "أربعون شاة وفيها شاة", "خمسون شاة وفيها شاتان"],
+    correct: 2,
+    exp: "أقل نصاب الغنم أربعون، وفيها شاة."
+  },
+  {
+    section: "مقادير الأنصبة",
+    cat: "بهيمة الأنعام",
+    text: "ما معنى 'التبيع' الذي يُخرج زكاةً عن البقر؟",
+    opts: ["ما له ثلاث سنوات", "ما له سنة", "ما له شهران", "العجل الصغير أياً كان عمره"],
+    correct: 1,
+    exp: "التبيع هو ما له سنة."
+  },
+
+  // ===== محور 3: شروط وجوب الزكاة =====
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "شرط الإسلام",
+    text: "هل تجب الزكاة على الكافر أو المرتد؟",
+    opts: ["تجب على الكافر دون المرتد", "لا تجب على أيٍّ منهما", "تجب على المرتد دون الكافر الأصلي", "تجب على كليهما"],
+    correct: 1,
+    exp: "الإسلام شرط لوجوب الزكاة، فلا تجب على كافر ولا مرتد."
+  },
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "شرط الملك التام",
+    text: "ما المقصود بشرط 'الملك التام' في الزكاة؟",
+    opts: ["أن يكون المال موثقاً بعقد رسمي", "أن يكون المال في يده وتحت تصرفه أو قادراً على تحصيله", "أن يكون المال مودعاً في البنك", "أن يكون المال خالياً من الديون"],
+    correct: 1,
+    exp: "يُشترط الملك التام للمال المزكَّى بحيث يكون في يده وتحت تصرفه أو قادراً على تحصيله."
+  },
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "شرط النصاب",
+    text: "ما طبيعة النصاب في الأثمان (ذهب وفضة وأوراق نقدية)؟",
+    opts: ["محدد تحديداً قاطعاً كالأنعام", "تقريبي لأنه مبني على أسعار متغيرة", "اجتهادي يتركه كل عالم لرأيه", "لا نصاب للأثمان أصلاً"],
+    correct: 1,
+    exp: "النصاب تقريبي في الأثمان ومحدد في غيرها، لأن قيمة الذهب والفضة تتغير."
+  },
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "شرط الحول",
+    text: "ما شرط الحول في الزكاة؟",
+    opts: ["مرور ستة أشهر من الملك", "مرور سنة كاملة من يوم ملك النصاب", "مرور سنة من بداية العام الهجري", "لا يشترط مرور وقت في كل أموال"],
+    correct: 1,
+    exp: "يُشترط مضي الحول وهو مضي السنة الكاملة من يوم ملك النصاب."
+  },
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "شرط الحول",
+    text: "متى تُخرج زكاة الحبوب والثمار الخارجة من الأرض؟",
+    opts: ["بعد مرور حول كامل", "عند استوائها (حين حصادها)", "في رمضان كل عام", "عند بيعها"],
+    correct: 1,
+    exp: "استثناءً من شرط الحول: الخارج من الأرض تُخرج زكاته عند استوائه (وقت الحصاد)."
+  },
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "شرط الحول",
+    text: "ما حكم حول نتاج السائمة (المواليد) وربح التجارة؟",
+    opts: ["حولهما حول مستقل يبدأ من وجودهما", "حولهما حول أصلهما من حين كمل نصاباً", "لا حول لهما ويُزكَّيان فور ظهورهما", "يُزكَّيان كل ستة أشهر"],
+    correct: 1,
+    exp: "نتاج السائمة وربح التجارة حولهما حول أصلهما من حين كمل نصاباً."
+  },
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "شرط الحرية",
+    text: "هل تجب الزكاة على العبد (المملوك)؟",
+    opts: ["تجب عليه كما تجب على الحر", "لا تجب لأنه لا يملك، وما تحت يده ملك لسيده", "تجب بشرط إذن سيده", "تجب إذا أذن له سيده بالتجارة"],
+    correct: 1,
+    exp: "لا تجب الزكاة على العبد لأنه لا يملك، بل هو وما تحت يده ملك لسيده."
+  },
+  {
+    section: "شروط وجوب الزكاة",
+    cat: "الأنعام المعلوفة",
+    text: "هل تجب الزكاة في الأنعام التي يعلفها صاحبها من ماله الخاص؟",
+    opts: ["تجب وتُعامل كالسائمة", "لا تجب الزكاة فيها", "تجب بمقدار النصف فقط", "تجب إذا بلغت ضعف النصاب"],
+    correct: 1,
+    exp: "لا تجب الزكاة في بهيمة الأنعام إذا كان يعلفها صاحبها من ماله، لأنها غير سائمة."
+  },
+
+  // ===== محور 4: مصارف الزكاة =====
+  {
+    section: "مصارف الزكاة",
+    cat: "الأصناف الثمانية",
+    text: "في أي سورة وآية ذُكرت مصارف الزكاة الثمانية؟",
+    opts: ["البقرة آية 177", "التوبة آية 60", "الأنفال آية 41", "النور آية 56"],
+    correct: 1,
+    exp: "مصارف الزكاة مذكورة في قوله تعالى: ﴿إنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ...﴾ [التوبة: 60]."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "الفقير والمسكين",
+    text: "ما الفرق بين الفقير والمسكين؟",
+    opts: ["الفقير يعمل والمسكين لا يعمل", "الفقير أشد حاجةً من المسكين الذي يملك بعض حاجته", "المسكين أشد حاجةً من الفقير", "لا فرق بينهما في الفقه"],
+    correct: 1,
+    exp: "الفقير أشد حاجةً: لا يملك حاجته أو يملك أقل منها. أما المسكين فأحسن حالاً كمن حاجته عشرة وعنده سبعة أو ثمانية."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "الفقير والمسكين",
+    text: "ما الدليل من القرآن على أن المسكين أحسن حالاً من الفقير؟",
+    opts: ["﴿إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾", "﴿أَمَّا السَّفِينَةُ فَكَانَتْ لِمَسَاكِينَ يَعْمَلُونَ فِي الْبَحْرِ﴾", "﴿وَآتِ ذَا الْقُرْبَى حَقَّهُ﴾", "﴿وَفِي أَمْوَالِهِمْ حَقٌّ لِّلسَّائِلِ وَالْمَحْرُومِ﴾"],
+    correct: 1,
+    exp: "الدليل ﴿أَمَّا السَّفِينَةُ فَكَانَتْ لِمَسَاكِينَ يَعْمَلُونَ فِي الْبَحْرِ﴾ [الكهف: 79]، فسمّاهم مساكين رغم امتلاكهم سفينة."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "الفقير والمسكين",
+    text: "كم يُعطى الفقير والمسكين من الزكاة؟",
+    opts: ["ما يكفيه شهراً واحداً", "ما يكفيه ثلاثة أشهر", "كفاية سنة كاملة", "مبلغ رمزي محدد"],
+    correct: 2,
+    exp: "يُعطى الفقير والمسكين من الزكاة كفاية سنة، لأن وجوب الزكاة يتكرر كل سنة."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "الفقير والمسكين",
+    text: "أضاف أهل العلم إلى 'الكفاية' المعتبرة أموراً. أيها ليس منها؟",
+    opts: ["علاج المرضى", "تزويج الأعزب", "شراء الكماليات الترفيهية", "كتب العلم المحتاج إليها"],
+    correct: 2,
+    exp: "أفتى أهل العلم بأن من تمام الكفاية: علاج المرضى، وتزويج الأعزب، وكتب العلم المحتاج إليها. أما الكماليات الترفيهية فليست منها."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "العاملون عليها",
+    text: "من هم العاملون على الزكاة الذين يستحقون سهماً منها؟",
+    opts: ["رجال الدين والأئمة فقط", "الذين يُوليهم الإمام عملاً من جمع أو حفظ أو تفريق للزكاة", "المتطوعون لجمع الزكاة بدون راتب", "كل من عمل في الجهة الحكومية"],
+    correct: 1,
+    exp: "هم الذين يُوليهم الإمام أو نائبه عملاً من أعمال الزكاة: السعاة، الخزنة، الكتاب، الحاسبون، الحراس، القائمون على النقل والتوزيع."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "العاملون عليها",
+    text: "هل يُعطى العامل على الزكاة إذا كان غنياً؟",
+    opts: ["لا، يُشترط أن يكون فقيراً", "نعم، يُعطى قدر عمالته وأجر مثله ولو كان غنياً", "يُعطى نصف الأجر فقط إن كان غنياً", "يُعطى من الصدقات الطوعية لا من الزكاة"],
+    correct: 1,
+    exp: "يُعطى العامل على الزكاة قدر عمالته وأجر مثله حتى لو كان غنياً، ما دام مسلماً بالغاً أميناً كافياً لعمله."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "المؤلفة قلوبهم",
+    text: "هل سهم المؤلفة قلوبهم منسوخ؟",
+    opts: ["نعم، نُسخ بعد قوة الإسلام", "لا، سهمهم باقٍ لم يُنسخ", "منسوخ في زمن السلم وقائم في الحرب", "اختلف العلماء دون ترجيح"],
+    correct: 1,
+    exp: "سهم المؤلفة قلوبهم باقٍ لم يُنسخ، ويُعطَون من الزكاة ما يحصل به تأليفهم على الإسلام."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "المؤلفة قلوبهم",
+    text: "هل يجوز إعطاء المؤلفة قلوبهم للكافر؟",
+    opts: ["لا، لأن الزكاة للمسلمين فقط", "نعم، أعطى النبي ﷺ صفوان بن أمية من غنائم حنين", "يجوز في حالة الضرورة القصوى فقط", "يجوز بموافقة مجلس الشورى"],
+    correct: 1,
+    exp: "يُعطى هذا السهم للكافر، لأن النبي ﷺ أعطى صفوان بن أمية من غنائم حنين [رواه مسلم]."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "في الرقاب",
+    text: "ماذا يشمل سهم 'في الرقاب'؟",
+    opts: ["عتق العبيد فقط", "عتق العبيد ومساعدة المكاتَبين وفك الأسرى من أسر العدو", "مساعدة المكاتَبين فقط", "فك الأسرى فقط"],
+    correct: 1,
+    exp: "يشمل: عتق العبيد، مساعدة المكاتَبين، وفك الأسرى من أسر العدو."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "الغارمون",
+    text: "ما قسما الغارمين الذين تُعطى لهم الزكاة؟",
+    opts: ["غارم بسبب المرض، وغارم بسبب الفقر", "غارم لمصلحة نفسه في مباح، وغارم لمصلحة غيره لإصلاح ذات البين", "غارم مسلم، وغارم ذمي", "غارم للزواج، وغارم للسكن"],
+    correct: 1,
+    exp: "الغارمون قسمان: غارم لمصلحة نفسه في أمر مباح (كنفقة أو علاج)، وغارم لمصلحة غيره (لإصلاح ذات البين)."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "الغارمون",
+    text: "هل يجوز قضاء دين الميت من الزكاة؟",
+    opts: ["لا، لأن الغارم يجب أن يكون حياً", "نعم، لأن الله جعل الزكاة فيهم ولم يجعلها لهم فلا يُشترط التمليك", "يجوز فقط إذا ترك الميت أيتاماً", "يجوز بموافقة ورثته"],
+    correct: 1,
+    exp: "يجوز قضاء دين الميت من الزكاة لأن الغارم لا يُشترط تمليكه، والله جعل الزكاة فيهم لا لهم."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "في سبيل الله",
+    text: "من يشمل سهم 'في سبيل الله'؟",
+    opts: ["بناة المساجد والمدارس فقط", "المتطوعون المجاهدون الذين لا يتقاضون راتباً من الحكومة", "الحجاج والمعتمرون", "المشايخ والدعاة"],
+    correct: 1,
+    exp: "يشمل المتطوعين الذين لا يتقاضون راتباً من الحكومة، ويدخل فيه الفقير والغني، والرباط على الثغور."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "في سبيل الله",
+    text: "هل يدخل الجهاد الفكري (نشر الكتاب الإسلامي، مقاومة التبشير) في 'في سبيل الله'؟",
+    opts: ["لا، الجهاد المقصود هو القتال فقط", "نعم، يدخل فيه مفهوم الجهاد الواسع بما يشمل التعبئة الفكرية ودرء الشبهات", "يدخل بشرط موافقة ولي الأمر فقط", "يدخل في مصلحة 'المؤلفة قلوبهم' لا 'في سبيل الله'"],
+    correct: 1,
+    exp: "يدخل في سبيل الله مفهوم الجهاد الواسع: التعبئة الفكرية، صد هجمات المغرضين، نشر الكتاب الإسلامي، مقاومة التبشير والإلحاد."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "ابن السبيل",
+    text: "من هو ابن السبيل؟",
+    opts: ["الفقير المقيم في المدينة", "المسافر المحتاج الذي يجتاز من بلد إلى بلد", "اليتيم الذي فقد والديه في السفر", "المهاجر الذي ترك بلده بشكل دائم"],
+    correct: 1,
+    exp: "ابن السبيل هو المسافر الذي يجتاز من بلد إلى بلد فيُعطى ما يرجع به إلى بلده."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "ابن السبيل",
+    text: "ما شروط إعطاء ابن السبيل من الزكاة؟",
+    opts: ["أن يكون فقيراً في بلده", "أن يكون محتاجاً لما يوصله، وسفره في غير معصية، ولا يجد من يُقرضه", "أن يكون مسلماً وأن يسبق وروده الدعاء", "أن يكون سفره للحج أو العمرة"],
+    correct: 1,
+    exp: "يُشترط: أن يكون محتاجاً إلى ما يوصله لبلده، وأن يكون سفره في غير معصية، وأن لا يجد من يُقرضه."
+  },
+  {
+    section: "مصارف الزكاة",
+    cat: "توزيع الزكاة",
+    text: "هل يجب استيعاب الأصناف الثمانية عند توزيع الزكاة؟",
+    opts: ["يجب استيعابهم جميعاً دائماً", "لا يجب، ويجوز الصرف لصنف واحد فقط، والاستيعاب مستحب", "يجب الصرف لأقل الأصناف الثمانية حاجةً أولاً", "يجب الصرف للفقراء والمساكين بالضرورة"],
+    correct: 1,
+    exp: "لا يجب استيعاب الأصناف الثمانية ولكنه مستحب بحسب الحاجة والمصلحة وما يراه الإمام أو المزكي."
+  },
+
+  // ===== محور 5: من لا يُصرف لهم الزكاة =====
+  {
+    section: "من لا يُصرف لهم",
+    cat: "الممنوعون",
+    text: "من الممنوعون من أخذ الزكاة؟ (اختر الإجابة الكاملة)",
+    opts: ["الفقراء الكسالى فقط", "الأغنياء، الأقوياء المكتسبون، أصول وفروع وزوجة المزكي، غير المسلمين، آل النبي ﷺ", "أهل البدع فقط", "المقيمون في بلاد الكفر فقط"],
+    correct: 1,
+    exp: "لا يُصرف للزكاة: الأغنياء والأقوياء المكتسبون، أصول المزكي وفروعه وزوجته، غير المسلمين، آل النبي ﷺ."
+  },
+  {
+    section: "من لا يُصرف لهم",
+    cat: "الممنوعون",
+    text: "هل يجوز دفع الزكاة للأقارب الذين ليسوا أصولاً أو فروعاً (كالأخ والعم)؟",
+    opts: ["لا يجوز مطلقاً", "نعم يجوز دفعها لسائر الأقارب سوى الأصول والفروع", "يجوز للإخوة دون الأعمام", "يجوز للأقارب الفقراء دون المساكين"],
+    correct: 1,
+    exp: "يجوز دفع الزكاة إلى سائر الأقارب سوى الأصول والفروع (الوالدين والأولاد)."
+  },
+  {
+    section: "من لا يُصرف لهم",
+    cat: "بنو هاشم",
+    text: "متى يجوز دفع الزكاة لبني هاشم (آل النبي ﷺ)؟",
+    opts: ["لا يجوز في أي حال", "يجوز إذا مُنعوا الخُمس وكان ثَمَّ حاجة وضرورة", "يجوز إذا كانوا في بلد غير إسلامي", "يجوز إذا أذن إمام المسلمين"],
+    correct: 1,
+    exp: "يجوز دفعها لبني هاشم إذا مُنعوا الخُمس وكان ذلك معروفاً لأنه محل حاجة وضرورة."
+  },
+
+  // ===== محور 6: فوائد الزكاة ووعيد تاركها =====
+  {
+    section: "فوائد الزكاة",
+    cat: "الفوائد",
+    text: "ما الآية الدالة على مضاعفة ثواب الإنفاق في سبيل الله؟",
+    opts: ["﴿خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ﴾", "﴿مَثَلُ الَّذِينَ يُنْفِقُونَ أَمْوَالَهُمْ كَمَثَلِ حَبَّةٍ أَنْبَتَتْ سَبْعَ سَنَابِلَ...﴾", "﴿وَمَا أَنْفَقْتُمْ مِنْ شَيْءٍ فَهُوَ يُخْلِفُهُ﴾", "﴿وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ﴾"],
+    correct: 1,
+    exp: "الآية: ﴿مَثَلُ الَّذِينَ يُنْفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنْبَتَتْ سَبْعَ سَنَابِلَ فِي كُلِّ سُنْبُلَةٍ مِائَةُ حَبَّةٍ﴾ [البقرة: 261]."
+  },
+  {
+    section: "فوائد الزكاة",
+    cat: "الفوائد",
+    text: "ما الحديث الذي يدل على أن الصدقة برهان على الإيمان؟",
+    opts: ["حديث 'الطهور شطر الإيمان'", "حديث 'والصدقة برهان' رواه مسلم", "حديث 'المؤمن للمؤمن كالبنيان'", "حديث 'لا يؤمن أحدكم حتى يحب لأخيه'"],
+    correct: 1,
+    exp: "الحديث: 'والصدقة بُرهان' [رواه مسلم]، أي برهان على الإيمان وعلامة دالة عليه."
+  },
+  {
+    section: "فوائد الزكاة",
+    cat: "الفوائد",
+    text: "ما الآية الدالة على أن الزكاة تُطهِّر النفوس؟",
+    opts: ["﴿وَمَا أَنْفَقْتُمْ مِنْ شَيْءٍ فَهُوَ يُخْلِفُهُ﴾", "﴿وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ فَسَأَكْتُبُهَا لِلَّذِينَ... يُؤْتُونَ الزَّكَاةَ﴾", "﴿خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِمْ بِهَا﴾", "﴿إِنَّ الَّذِينَ يَتْلُونَ كِتَابَ اللَّهِ...﴾"],
+    correct: 2,
+    exp: "الآية: ﴿خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِمْ بِهَا﴾ [التوبة: 103]."
+  },
+  {
+    section: "فوائد الزكاة",
+    cat: "الفوائد",
+    text: "ما الحديث الدال على أن الصدقة لا تُنقص المال؟",
+    opts: ["'البركة في الصدقة' رواه البخاري", "'ما ينقص مال من صدقة' رواه مسلم", "'الصدقة تدفع البلاء' رواه الترمذي", "'أنفق يُنفق عليك' متفق عليه"],
+    correct: 1,
+    exp: "الحديث: 'ما ينقص مال من صدقة' [رواه مسلم]، مما يدل على نماء المال وبركته بالصدقة."
+  },
+  {
+    section: "فوائد الزكاة",
+    cat: "الفوائد",
+    text: "ما أحد فوائد الزكاة المذكورة في حديث 'السبعة الذين يُظلهم الله في ظله'؟",
+    opts: ["من قام الليل إماماً", "رجل تصدق بصدقة فأخفاها حتى لا تعلم شماله ما تنفق يمينه", "من صام يوم الاثنين والخميس", "رجل أنفق في الحج"],
+    correct: 1,
+    exp: "من الفوائد: أن المتصدق في ظل صدقته يوم القيامة، كما في حديث السبعة: 'ورجل تصدق بصدقة فأخفاها حتى لا تعلم شماله ما تنفق يمينه' [متفق عليه]."
+  },
+  {
+    section: "فوائد الزكاة",
+    cat: "الفوائد",
+    text: "ما الآية الدالة على أن الزكاة سبب لرحمة الله؟",
+    opts: ["﴿إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ...﴾ [التوبة: 60]", "﴿وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ فَسَأَكْتُبُهَا لِلَّذِينَ يَتَّقُونَ وَيُؤْتُونَ الزَّكَاةَ﴾ [الأعراف]", "﴿خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ﴾", "﴿مَثَلُ الَّذِينَ يُنْفِقُونَ أَمْوَالَهُمْ...﴾"],
+    correct: 1,
+    exp: "الآية: ﴿وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ فَسَأَكْتُبُهَا لِلَّذِينَ يَتَّقُونَ وَيُؤْتُونَ الزَّكَاةَ﴾ [الأعراف: 156]."
+  },
+  {
+    section: "وعيد تارك الزكاة",
+    cat: "العقوبة",
+    text: "ما الذي يحدث لمانع زكاة الذهب والفضة يوم القيامة حسب الحديث؟",
+    opts: ["يُحرم من الجنة إلى الأبد", "تُصفَّح له صفائح من نار يُكوى بها جنبه وجبينه وظهره في يوم مقداره 50 ألف سنة", "يُعذَّب بالجوع والعطش فقط", "يُعاقب بعدم النظر إليه يوم القيامة"],
+    correct: 1,
+    exp: "كما رواه مسلم: 'صُفِّحت له صفائح من نار فأُحمي عليها فيُكوى بها جنباه وجبينه وظهره كلما بردت أُعيدت في يوم كان مقداره خمسين ألف سنة'."
+  },
+  {
+    section: "وعيد تارك الزكاة",
+    cat: "العقوبة",
+    text: "ما الذي يُمثَّل به مانع زكاة المال (الكنز) يوم القيامة حسب حديث البخاري؟",
+    opts: ["يُطوِّقه ثعبان أقرع له زبيبتان يأخذ بشدقيه ويقول: أنا مالك، أنا كنزك", "يُطوِّقه نار من الذهب", "يُحيَّط بجدار من نار", "يُقاد بسلاسل من حديد"],
+    correct: 0,
+    exp: "رواه البخاري: 'مثل له يوم القيامة شجاعاً أقرع له زبيبتان يُطوِّقه يوم القيامة يأخذ بلهزمتيه ويقول: أنا مالك، أنا كنزك'."
+  },
+  {
+    section: "وعيد تارك الزكاة",
+    cat: "العقوبة",
+    text: "ما الذي يحدث لمانع زكاة الإبل والبقر والغنم يوم القيامة؟",
+    opts: ["تحوَّل إلى حيوانات تعذِّبه بالعض", "تأتي يوم القيامة أعظم ما كانت وأسمنه تنطحه وتطأه أظلافها كلما نفدت عادت أولاها", "تُحرق في نار جهنم أمامه", "يُجبر على رعيها إلى يوم القيامة"],
+    correct: 1,
+    exp: "رواه مسلم: 'إلا جاءت يوم القيامة أعظم ما كانت وأسمنه تنطحه بقرونها وتطأه بأظلافها كلما نفدت عليه أخراها عادت إليه أولاها حتى يُقضى بين الناس'."
+  },
+
+  // ===== محور 7: التنبيهات =====
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه الأول",
+    text: "هل يجب توزيع الزكاة على الأصناف الثمانية كلهم إذا وُجدوا؟",
+    opts: ["يجب توزيعها عليهم جميعاً", "لا يجب، يصح دفعها لصنف واحد منهم", "يجب تحديد نسبة لكل صنف", "يجب الرجوع للإمام في كل حالة"],
+    correct: 1,
+    exp: "يصح دفع الزكاة لأحد الأصناف الثمانية ولا يجب توزيعها عليهم حال وجودهم."
+  },
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه الثالث",
+    text: "ما حكم إعطاء الزكاة لتارك الصلاة؟",
+    opts: ["يجوز لأن الزكاة تُشجعه على الصلاة", "لا يُعطى لأنه كافر على القول الراجح، إلا إذا اشترطنا عليه الصلاة تشجيعاً", "يُعطى بشرط أن يتوب أولاً", "يُعطى ثم يُطالَب بالصلاة"],
+    correct: 1,
+    exp: "لا تُعطى الزكاة لتارك الصلاة للقول بكفره وهو الراجح، إلا إذا اشترطنا عليه الصلاة فيُعطى تشجيعاً له."
+  },
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه الخامس",
+    text: "هل يصح إعطاء الزكاة للوالدين والأبناء والزوجة؟",
+    opts: ["يصح إذا كانوا في حاجة شديدة", "لا يصح لأنهم ممن تجب النفقة عليهم", "يصح للزوجة دون الوالدين", "يصح للوالدين دون الأبناء"],
+    correct: 1,
+    exp: "لا يصح إعطاء الزكاة لمن تجب النفقة عليهم كالوالدين والولد والزوجة."
+  },
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه السادس",
+    text: "هل يجوز للمرأة أن تعطي زكاتها لزوجها الفقير؟",
+    opts: ["لا يجوز مطلقاً", "يجوز، وقد أقرَّ النبي ﷺ امرأة ابن مسعود على ذلك", "يجوز بشرط موافقة وليّها", "يجوز في رمضان فقط"],
+    correct: 1,
+    exp: "يجوز للمرأة أن تعطي زكاتها لزوجها إذا كان فقيراً، لقصة امرأة عبد الله بن مسعود وإقرار النبي ﷺ على ذلك."
+  },
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه السابع",
+    text: "هل يجوز نقل الزكاة من بلد إلى بلد آخر؟",
+    opts: ["يجوز دائماً بلا قيود", "لا يجوز مطلقاً", "لا يجوز إلا لضرورة كعدم وجود فقير في البلد أو إمداد المجاهدين", "يجوز فقط بإذن الإمام"],
+    correct: 2,
+    exp: "لا تُنقل الزكاة من بلد إلى آخر إلا لضرورة: كعدم وجود فقير في بلد المال، أو إمداد المجاهدين، أو ينقلها الإمام للمصلحة العامة."
+  },
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه العاشر",
+    text: "هل تجب الزكاة في الحُلي (مجوهرات الذهب) المُعَدَّة للُّبس؟",
+    opts: ["لا تجب بإجماع العلماء", "تجب في أصح الأقوال وهو الأحوط، وإن قال بعضهم: لا تجب", "تجب فقط إذا تجاوزت 200 جرام", "تجب فقط إذا لم تُلبس سنة كاملة"],
+    correct: 1,
+    exp: "في أصح الأقوال تجب الزكاة في الذهب سواء كان نقداً أو حُلياً، والأخذ به أحوط. وقيل: لا تجب في الحُلي المُعَدِّ للُّبس."
+  },
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه الحادي عشر",
+    text: "هل تجب الزكاة في السيارة والمسكن والأثاث المُعَدِّ للاستعمال الشخصي؟",
+    opts: ["تجب إذا بلغت قيمتها النصاب", "لا زكاة فيما أعده الإنسان لحاجته الشخصية", "تجب في السيارة دون المسكن", "تجب إذا بقيت دون استخدام سنة"],
+    correct: 1,
+    exp: "لا زكاة فيما أعده الإنسان لحاجته الشخصية من طعام وشراب وفرش ومسكن وحيوانات وسيارة ولباس."
+  },
+  {
+    section: "التنبيهات الاثنا عشر",
+    cat: "التنبيه الثاني عشر",
+    text: "ما زكاة العقارات والسيارات المُعَدَّة للإيجار؟",
+    opts: ["زكاة على قيمتها كل عام كالتجارة", "زكاة على أجرتها إذا كانت نقوداً وحال عليها الحول وبلغت نصاباً", "لا زكاة عليها مطلقاً لأنها ليست للبيع", "زكاة نصف العشر من قيمتها السوقية"],
+    correct: 1,
+    exp: "ما أُعِدَّ للأجرة فزكاته في أُجرته إذا كانت نقوداً وحال عليها الحول وبلغت قيمتها نصاباً بنفسها أو بضمها إلى ما عنده."
+  }
+
+];
+
+// =================== STATE ===================
+let current = 0, score = 0, streak = 0, correctCount = 0, wrongCount = 0;
+let answered = false;
+const sectionStats = {};
+
+function startGame() {
+  // Shuffle
+  questions.sort(() => Math.random() - 0.5);
+  document.getElementById('welcomeScreen').classList.add('hidden');
+  document.getElementById('hud').style.display = 'flex';
+  current = 0; score = 0; streak = 0; correctCount = 0; wrongCount = 0;
+  for (const k in sectionStats) delete sectionStats[k];
+  updateHUD();
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+
+  // Init section stats
+  if (!sectionStats[q.section]) sectionStats[q.section] = {correct:0, total:0};
+  sectionStats[q.section].total++;
+
+  // Section ribbon
+  const ribbon = document.getElementById('secRibbon');
+  ribbon.classList.remove('hidden');
+  document.getElementById('secName').textContent = '📚 ' + q.section;
+
+  // Quiz card
+  const screen = document.getElementById('quizScreen');
+  screen.classList.remove('hidden');
+  screen.style.animation = 'none';
+  setTimeout(() => screen.style.animation = 'fadeIn 0.35s ease', 10);
+
+  document.getElementById('catBadge').textContent = q.cat;
+  document.getElementById('qNum').textContent = `السؤال ${current + 1} / ${questions.length}`;
+  document.getElementById('qText').textContent = q.text;
+
+  // Progress
+  document.getElementById('progText').textContent = `${current + 1} من ${questions.length}`;
+  document.getElementById('progFill').style.width = `${(current / questions.length) * 100}%`;
+
+  // Options
+  const grid = document.getElementById('optsGrid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => pick(i, btn);
+    grid.appendChild(btn);
+  });
+
+  // Reset feedback
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback';
+  document.getElementById('correctPill').classList.add('hidden');
+  const nb = document.getElementById('nextBtn');
+  nb.classList.remove('show', 'last');
+}
+
+function pick(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedbackBox');
+  const fbTitle = document.getElementById('fbTitle');
+  const fbBody = document.getElementById('fbBody');
+  const pill = document.getElementById('correctPill');
+  const nb = document.getElementById('nextBtn');
+
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    score += 10; streak++; correctCount++;
+    sectionStats[q.section].correct++;
+    fb.className = 'feedback ok show';
+    fbTitle.textContent = correctMsg();
+    fbBody.textContent = q.exp;
+    spawnStars();
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn')[q.correct].classList.add('correct');
+    streak = 0; wrongCount++;
+    fb.className = 'feedback fail show';
+    fbTitle.textContent = wrongMsg();
+    fbBody.textContent = 'الإجابة الصحيحة:';
+    pill.textContent = `✅ ${q.opts[q.correct]}`;
+    pill.classList.remove('hidden');
+  }
+
+  updateHUD();
+  nb.classList.add('show');
+  if (current === questions.length - 1) {
+    nb.textContent = '📊 عرض النتائج النهائية';
+    nb.classList.add('last');
+  } else {
+    nb.textContent = 'السؤال التالي';
+  }
+}
+
+function nextQ() {
+  current++;
+  if (current >= questions.length) showResults();
+  else loadQuestion();
+}
+
+function updateHUD() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('streakVal').textContent = streak > 0 ? '🔥' + streak : streak;
+}
+
+function showResults() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('secRibbon').classList.add('hidden');
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('resultsScreen').classList.remove('hidden');
+
+  const acc = Math.round((correctCount / questions.length) * 100);
+  document.getElementById('resBigScore').textContent = score;
+  document.getElementById('resScoreOf').textContent = `نقطة من أصل ${questions.length * 10}`;
+  document.getElementById('stCorrect').textContent = correctCount;
+  document.getElementById('stWrong').textContent = wrongCount;
+  document.getElementById('stAcc').textContent = acc + '%';
+
+  // Section breakdown
+  const rows = document.getElementById('sectionResultsRows');
+  rows.innerHTML = '';
+  const sectionOrder = [...new Set(questions.map(q => q.section))];
+  sectionOrder.forEach(sec => {
+    const s = sectionStats[sec];
+    if (!s) return;
+    const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+    rows.innerHTML += `
+      <div class="section-row">
+        <span class="sname">${sec}</span>
+        <div class="sbar-wrap"><div class="sbar-fill" style="width:${pct}%"></div></div>
+        <span class="spct">${pct}%</span>
+      </div>`;
+  });
+
+  let trophy, title, msg;
+  if (acc >= 90) { trophy='🥇'; title='عالم الزكاة الكبير!'; msg='ما شاء الله تبارك الله! نتيجة رائعة تدل على تمكّن حقيقي من أحكام الزكاة. نسأل الله أن يُوفقك لأدائها وأن يبارك في مالك.'; spawnStars(40); }
+  else if (acc >= 75) { trophy='🥈'; title='أداء ممتاز!'; msg='أحسنت جداً! لديك فهم قوي بأحكام الزكاة. راجع ما أخطأت فيه وستصل للاتقان التام إن شاء الله.'; spawnStars(25); }
+  else if (acc >= 60) { trophy='🥉'; title='جيد جداً، واصل!'; msg='نتيجة جيدة! بعض المسائل تحتاج مزيداً من التعمق. كرِّر الاختبار وراجع أحكام الزكاة لتُرسّخ معلوماتك.'; }
+  else if (acc >= 40) { trophy='📚'; title='بداية طيبة!'; msg='الزكاة ركن عظيم من أركان الإسلام، ننصحك بمراجعة أحكامها من مصدر موثوق ثم كرِّر الاختبار.'; }
+  else { trophy='🌱'; title='انطلق نحو التعلم!'; msg='لا تيأس، فالعلم بالتعلُّم. راجع أحكام الزكاة بتمعُّن وعُد لتختبر نفسك مجدداً. الطريق إلى الإتقان تبدأ بهذه الخطوة!'; }
+
+  document.getElementById('resTrophy').textContent = trophy;
+  document.getElementById('resTitle').textContent = title;
+  document.getElementById('resMsg').textContent = msg;
+}
+
+function restartGame() {
+  document.getElementById('resultsScreen').classList.add('hidden');
+  questions.sort(() => Math.random() - 0.5);
+  current = 0; score = 0; streak = 0; correctCount = 0; wrongCount = 0;
+  for (const k in sectionStats) delete sectionStats[k];
+  updateHUD();
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('secRibbon').classList.remove('hidden');
+  loadQuestion();
+}
+
+function correctMsg() {
+  return ['🌟 ممتاز! إجابة صحيحة', '✨ أحسنت! إجابة سليمة', '🏅 رائع! إجابة صائبة', '💫 بارك الله فيك!', '🎯 أصبتَ تماماً!'][Math.floor(Math.random()*5)];
+}
+
+function wrongMsg() {
+  return ['❌ إجابة خاطئة، تعلّم الصحيح:', '📚 خطأ، إليك الإجابة الصحيحة:', '🔍 ليست الإجابة الصحيحة:'][Math.floor(Math.random()*3)];
+}
+
+function spawnStars(n = 14) {
+  const wrap = document.getElementById('starsWrap');
+  const emojis = ['⭐','✨','🌟','💫','🌙','✦','❇️'];
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.top = Math.random()*70 + 'vh';
+      s.style.animationDelay = Math.random()*0.6 + 's';
+      wrap.appendChild(s);
+      setTimeout(() => s.remove(), 2200);
+    }, i * 55);
+  }
+}
+</script>
+</body>
+</html>

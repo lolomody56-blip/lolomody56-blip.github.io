@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>من سيربح المليون - الاقتصاد الإسلامي</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --dark: #0a0a1a;
+    --dark2: #111128;
+    --dark3: #1a1a3a;
+    --blue: #1e3a8a;
+    --blue2: #2563eb;
+    --glow: rgba(255,215,0,0.3);
+    --correct: #16a34a;
+    --wrong: #dc2626;
+    --used: #6b7280;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--dark);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(30,58,138,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,165,0,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(30,58,138,0.2) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite var(--delay);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* INTRO SCREEN */
+  #intro {
+    text-align: center;
+    padding: 2rem;
+    gap: 2rem;
+  }
+
+  .logo-container {
+    position: relative;
+  }
+
+  .logo-ring {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 30px var(--glow), inset 0 0 30px rgba(255,215,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    animation: pulse-ring 2s ease-in-out infinite;
+    position: relative;
+  }
+
+  .logo-ring::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,215,0,0.4);
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 20px var(--glow), inset 0 0 20px rgba(255,215,0,0.1); }
+    50% { box-shadow: 0 0 60px var(--glow), inset 0 0 40px rgba(255,215,0,0.2); }
+  }
+
+  .logo-icon { font-size: 5rem; }
+
+  .title-main {
+    font-family: 'Amiri', serif;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #FFD700, #FFA500, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    letter-spacing: 2px;
+  }
+
+  .title-sub {
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: rgba(255,255,255,0.8);
+    margin-top: 0.5rem;
+  }
+
+  .title-topic {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--gold);
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.3);
+    padding: 0.5rem 1.5rem;
+    border-radius: 50px;
+    margin-top: 0.5rem;
+    display: inline-block;
+  }
+
+  .prize-preview {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 700px;
+  }
+
+  .prize-chip {
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.3);
+    color: var(--gold);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #000;
+    border: none;
+    padding: 1.2rem 4rem;
+    border-radius: 50px;
+    font-size: 1.5rem;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 30px rgba(255,165,0,0.4);
+    letter-spacing: 1px;
+  }
+
+  .btn-start:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 40px rgba(255,165,0,0.6);
+  }
+
+  /* GAME SCREEN */
+  #game {
+    padding: 1rem;
+    gap: 0;
+    justify-content: flex-start;
+  }
+
+  .game-header {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+    margin-bottom: 0.5rem;
+  }
+
+  .current-prize {
+    text-align: center;
+  }
+
+  .current-prize-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+  .current-prize-amount {
+    font-size: 1.6rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .question-counter {
+    text-align: center;
+  }
+  .q-num { font-size: 2rem; font-weight: 900; color: var(--gold); }
+  .q-total { font-size: 0.9rem; color: rgba(255,255,255,0.5); }
+
+  /* LIFELINES */
+  .lifelines {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .lifeline-btn {
+    background: rgba(255,215,0,0.1);
+    border: 2px solid rgba(255,215,0,0.5);
+    color: var(--gold);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .lifeline-btn span.ll-label {
+    font-size: 0.45rem;
+    margin-top: 2px;
+    display: block;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .lifeline-btn:hover:not(:disabled) {
+    background: rgba(255,215,0,0.25);
+    transform: scale(1.15);
+    box-shadow: 0 0 20px rgba(255,215,0,0.4);
+  }
+
+  .lifeline-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+    filter: grayscale(1);
+  }
+
+  /* QUESTION AREA */
+  .question-area {
+    width: 100%;
+    max-width: 900px;
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .question-box {
+    background: linear-gradient(135deg, rgba(30,58,138,0.4), rgba(26,26,58,0.6));
+    border: 2px solid rgba(255,215,0,0.3);
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+    min-height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .question-box::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(transparent, rgba(255,215,0,0.03), transparent, rgba(255,215,0,0.03), transparent);
+    animation: rotate-bg 10s linear infinite;
+  }
+
+  @keyframes rotate-bg {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .question-text {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .answer-btn {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: right;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .answer-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.03));
+    pointer-events: none;
+  }
+
+  .answer-letter {
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(255,215,0,0.4);
+    color: var(--gold);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    background: rgba(255,215,0,0.1);
+    border-color: rgba(255,215,0,0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(255,215,0,0.2);
+  }
+
+  .answer-btn.selected {
+    background: rgba(255,165,0,0.2);
+    border-color: var(--gold);
+    animation: selected-pulse 0.5s ease;
+  }
+
+  @keyframes selected-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  .answer-btn.correct {
+    background: rgba(22,163,74,0.25);
+    border-color: #16a34a;
+    animation: correct-flash 0.8s ease;
+  }
+
+  @keyframes correct-flash {
+    0%, 100% { background: rgba(22,163,74,0.25); }
+    50% { background: rgba(22,163,74,0.5); }
+  }
+
+  .answer-btn.wrong {
+    background: rgba(220,38,38,0.25);
+    border-color: #dc2626;
+  }
+
+  .answer-btn.hidden-50 {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .answer-btn:disabled {
+    cursor: not-allowed;
+  }
+
+  /* PRIZE LADDER */
+  .prize-ladder {
+    position: fixed;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    z-index: 10;
+  }
+
+  @media (max-width: 1100px) {
+    .prize-ladder { display: none; }
+  }
+
+  .prize-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    min-width: 110px;
+    transition: all 0.3s;
+  }
+
+  .prize-item.milestone {
+    border-color: rgba(255,215,0,0.4);
+    color: var(--gold);
+    background: rgba(255,215,0,0.08);
+  }
+
+  .prize-item.current {
+    background: linear-gradient(135deg, rgba(255,165,0,0.3), rgba(255,215,0,0.2));
+    border-color: var(--gold);
+    color: #fff;
+    font-size: 0.85rem;
+    box-shadow: 0 0 15px rgba(255,215,0,0.3);
+    transform: scaleX(1.05);
+  }
+
+  .prize-item.done {
+    background: rgba(22,163,74,0.15);
+    border-color: rgba(22,163,74,0.4);
+    color: #4ade80;
+  }
+
+  /* FEEDBACK OVERLAY */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .feedback-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .feedback-box {
+    background: linear-gradient(135deg, var(--dark2), var(--dark3));
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: 3rem;
+    text-align: center;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 0 60px rgba(255,215,0,0.3);
+    transform: scale(0.8);
+    transition: transform 0.3s;
+  }
+
+  .feedback-overlay.show .feedback-box {
+    transform: scale(1);
+  }
+
+  .feedback-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .feedback-title { font-size: 2rem; font-weight: 900; margin-bottom: 0.5rem; }
+  .feedback-title.correct-title { color: #4ade80; }
+  .feedback-title.wrong-title { color: #f87171; }
+  .feedback-msg { color: rgba(255,255,255,0.7); font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.6; }
+  .feedback-prize { font-size: 1.5rem; font-weight: 900; color: var(--gold); margin-bottom: 1.5rem; }
+
+  .btn-next {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #000;
+    border: none;
+    padding: 1rem 3rem;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-next:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 20px rgba(255,165,0,0.5);
+  }
+
+  /* END SCREEN */
+  #end {
+    text-align: center;
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+
+  .end-icon { font-size: 5rem; animation: bounce 1s ease infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  .end-title {
+    font-family: 'Amiri', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .end-prize {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .end-msg { font-size: 1.3rem; color: rgba(255,255,255,0.7); max-width: 500px; }
+
+  .btn-restart {
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    padding: 1rem 3rem;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-restart:hover {
+    background: rgba(255,215,0,0.1);
+    transform: scale(1.05);
+  }
+
+  /* PHONE LIFELINE */
+  .phone-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    display: none;
+  }
+
+  .phone-box {
+    background: var(--dark3);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .phone-box h3 { color: var(--gold); font-size: 1.5rem; margin-bottom: 1rem; }
+  .phone-hint { font-size: 1.1rem; line-height: 1.6; color: #fff; background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 10px; margin: 1rem 0; }
+  .phone-close { background: var(--gold); color: #000; border: none; padding: 0.7rem 2rem; border-radius: 50px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+
+  /* AUDIENCE LIFELINE */
+  .audience-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    display: none;
+  }
+
+  .audience-box {
+    background: var(--dark3);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+  }
+
+  .audience-box h3 { color: var(--gold); font-size: 1.5rem; margin-bottom: 1.5rem; }
+
+  .bars-container {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: flex-end;
+    height: 150px;
+    margin: 1rem 0;
+  }
+
+  .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .bar-label { font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+  .bar-track { width: 50px; background: rgba(255,255,255,0.1); border-radius: 6px 6px 0 0; position: relative; overflow: hidden; }
+  .bar-fill { position: absolute; bottom: 0; width: 100%; background: linear-gradient(to top, var(--gold2), var(--gold)); border-radius: 6px 6px 0 0; transition: height 1s ease; }
+  .bar-pct { font-size: 0.85rem; color: rgba(255,255,255,0.7); }
+
+  .audience-close { background: var(--gold); color: #000; border: none; padding: 0.7rem 2rem; border-radius: 50px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall 3s ease-in forwards;
+    z-index: 999;
+  }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    width: 100%;
+    max-width: 900px;
+    padding: 0.4rem 1.5rem 0;
+  }
+  .progress-bg {
+    height: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+  }
+
+  /* SCORE BOX */
+  .score-box {
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .score-correct { color: #4ade80; font-size: 1.4rem; }
+  .score-wrong   { color: #f87171; font-size: 1.4rem; }
+
+  /* ROUND LABEL */
+  .round-label {
+    font-size: 0.75rem;
+    color: var(--gold);
+    text-align: center;
+    margin-top: 2px;
+    min-height: 1em;
+  }
+
+  /* QUESTION COUNTER new style */
+  .q-num { font-size: 2rem; font-weight: 900; color: var(--gold); }
+  .q-sep { font-size: 1.2rem; color: rgba(255,255,255,0.4); margin: 0 3px; }
+  .q-total { font-size: 1.1rem; color: rgba(255,255,255,0.6); }
+  .question-counter { text-align: center; }
+
+  /* END SCREEN score display */
+  .end-score-detail {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.6);
+    margin-top: 0.3rem;
+  }
+
+  /* TIMER BAR */
+  .timer-bar-wrap {
+    width: 100%;
+    max-width: 900px;
+    padding: 0 1.5rem;
+  }
+  .timer-bar-bg {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD700, #FFA500);
+    border-radius: 3px;
+    transition: width 1s linear;
+  }
+
+  @media (max-width: 600px) {
+    .answers-grid { grid-template-columns: 1fr; }
+    .game-header { flex-direction: column; gap: 1rem; }
+    .lifelines { gap: 0.7rem; }
+    .lifeline-btn { width: 48px; height: 48px; font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div id="app">
+
+  <!-- INTRO -->
+  <div class="screen active" id="intro">
+    <div class="logo-container">
+      <div class="logo-ring">
+        <span class="logo-icon">🌙</span>
+      </div>
+    </div>
+    <div>
+      <div class="title-main">من سيربح المليون؟</div>
+      <div class="title-sub">الاختبار الكبير</div>
+      <div class="title-topic">📚 الاقتصاد الإسلامي - دراسة شاملة</div>
+    </div>
+    <div class="prize-preview">
+      <span class="prize-chip">117 سؤالاً شاملاً</span>
+      <span class="prize-chip">الأخطاء تُراجَع تلقائياً 🔄</span>
+      <span class="prize-chip">3 خطوط نجاة</span>
+    </div>
+    <button class="btn-start" onclick="startGame()">🎯 ابدأ اللعبة</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen" id="game">
+    <div class="game-header">
+      <div class="score-box">
+        <span class="score-correct" id="score-correct">0</span> ✅
+        <span style="color:rgba(255,255,255,0.3);margin:0 4px">|</span>
+        <span class="score-wrong" id="score-wrong">0</span> ❌
+      </div>
+      <div class="question-counter">
+        <span class="q-num" id="q-num">1</span>
+        <span class="q-sep">/</span>
+        <span class="q-total" id="q-total-num">117</span>
+        <div class="round-label" id="round-label"></div>
+      </div>
+      <div class="lifelines">
+        <button class="lifeline-btn" id="ll-50" onclick="useFiftyFifty()" title="50:50">
+          <span>50:50</span>
+          <span class="ll-label">نصف ونصف</span>
+        </button>
+        <button class="lifeline-btn" id="ll-phone" onclick="usePhone()" title="اتصل بصديق">
+          <span>📞</span>
+          <span class="ll-label">اتصل</span>
+        </button>
+        <button class="lifeline-btn" id="ll-audience" onclick="useAudience()" title="اسأل الجمهور">
+          <span>👥</span>
+          <span class="ll-label">الجمهور</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط التقدم -->
+    <div class="progress-wrap">
+      <div class="progress-bg">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="timer-bar-wrap">
+      <div class="timer-bar-bg">
+        <div class="timer-bar-fill" id="timer-bar" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div class="question-area">
+      <div class="question-box">
+        <div class="question-text" id="question-text">...</div>
+      </div>
+      <div class="answers-grid" id="answers-grid"></div>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div class="screen" id="end">
+    <div class="end-icon" id="end-icon">🏆</div>
+    <div class="end-title" id="end-title">مبروك!</div>
+    <div class="end-prize" id="end-prize">0 / 117</div>
+    <div class="end-msg" id="end-msg">أحسنت!</div>
+    <button class="btn-restart" onclick="restartGame()">🔄 العب مجدداً</button>
+  </div>
+
+</div>
+
+<!-- FEEDBACK -->
+<div class="feedback-overlay" id="feedback-overlay">
+  <div class="feedback-box">
+    <div class="feedback-icon" id="fb-icon">✅</div>
+    <div class="feedback-title" id="fb-title">صحيح!</div>
+    <div class="feedback-msg" id="fb-msg"></div>
+    <div class="feedback-prize" id="fb-prize"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">السؤال التالي ←</button>
+  </div>
+</div>
+
+<!-- PHONE LIFELINE -->
+<div id="phone-overlay" class="phone-overlay">
+  <div class="phone-box">
+    <h3>📞 مساعدة الصديق</h3>
+    <div class="phone-hint" id="phone-hint-text"></div>
+    <button class="phone-close" onclick="closePhone()">حسناً، شكراً!</button>
+  </div>
+</div>
+
+<!-- AUDIENCE LIFELINE -->
+<div id="audience-overlay" class="audience-overlay">
+  <div class="audience-box">
+    <h3>👥 تصويت الجمهور</h3>
+    <div class="bars-container" id="audience-bars"></div>
+    <button class="audience-close" onclick="closeAudience()">شكراً للجمهور!</button>
+  </div>
+</div>
+
+<script>
+// =================== ALL QUESTIONS ===================
+const ALL_QUESTIONS = [
+  // ========= من المحاضرة الأولى =========
+  {
+    q: "ما تعريف علم الاقتصاد في اللغة العربية؟",
+    a: ["إدارة الثروات الدنيوية", "علم التجارة والبيع", "فن إدارة الأسرة", "علم تقسيم الأموال"],
+    correct: 0,
+    explain: "الاقتصاد في اللغة يعني إدارة الثروات الدنيوية."
+  },
+  {
+    q: "من هي المصادر الطبيعية للثروة التي ذكرها الشيخ؟",
+    a: ["الزراعة والمعادن والبحار", "النفط والغاز فقط", "التجارة والصناعة", "الذهب والفضة"],
+    correct: 0,
+    explain: "ذكر الشيخ الزراعة والمعادن (كالذهب والنفط) والبحار (كالأسماك) كمصادر طبيعية للثروة."
+  },
+  {
+    q: "ما المثال الذي ضربه الشيخ على التخصص وضرورة التبادل؟",
+    a: ["الصياد وصاحب المكيفات", "المزارع والتاجر", "الطبيب والمهندس", "الحداد والنجار"],
+    correct: 0,
+    explain: "ضرب الشيخ مثال الصياد الذي يحتاج مكيفاً وصاحب المكيفات الذي يحتاج سمكاً، فيتبادلان."
+  },
+  {
+    q: "في أي قرن هجري عاش ابن خلدون؟",
+    a: ["القرن الثامن الهجري", "القرن الخامس الهجري", "القرن العاشر الهجري", "القرن الثالث الهجري"],
+    correct: 0,
+    explain: "ابن خلدون عاش في القرن الثامن الهجري وكتب مقدمته الشهيرة."
+  },
+  {
+    q: "ماذا قال ابن خلدون عن الإنسان في كتاب المقدمة؟",
+    a: ["الإنسان مدني بطبعه ويحتاج التعاون", "الإنسان مستقل لا يحتاج أحداً", "الإنسان قادر على الاكتفاء الذاتي", "الإنسان بطبعه يحب الانفراد"],
+    correct: 0,
+    explain: "قال ابن خلدون أن الإنسان مدني بطبعه ويحتاج إلى التعاون مع غيره."
+  },
+  {
+    q: "ما المبدأ الاقتصادي الأساسي في الإسلام الذي يُلزم به المتبادلين؟",
+    a: ["التراضي المتبادل", "الربح المضمون", "الشراكة الإلزامية", "سعر السوق الثابت"],
+    correct: 0,
+    explain: "التراضي المتبادل شرط أساسي في الاقتصاد الإسلامي: (إلا أن تكون تجارة عن تراض منكم)."
+  },
+  {
+    q: "ما اسم قوم النبي شعيب عليه السلام الذين كانوا يطففون الكيل؟",
+    a: ["أهل مدين", "أهل سبأ", "قوم عاد", "أهل الأيكة"],
+    correct: 0,
+    explain: "النبي شعيب أُرسل إلى أهل مدين الذين كانوا يبخسون الناس في الكيل والميزان."
+  },
+  {
+    q: "ما المقصود بـ (المكاييل والموازين) في السياق الاقتصادي الإسلامي؟",
+    a: ["أدوات القياس العادلة في المعاملات", "أنواع العملات المعدنية", "أسواق البيع والشراء", "مراسم توزيع الزكاة"],
+    correct: 0,
+    explain: "المكاييل والموازين هي أدوات القياس العادلة التي أمر الله باستخدامها في المعاملات."
+  },
+  {
+    q: "ما الوصف القرآني للإنسان في طبيعته؟",
+    a: ["ظلوم جهول", "حكيم عليم", "شكور صبور", "كريم رحيم"],
+    correct: 0,
+    explain: "وصف الله الإنسان بأنه (ظلوم جهول)، مما يستلزم وجود التشريع لضبط سلوكه."
+  },
+  {
+    q: "لماذا يشترط الإسلام التراضي في العقود الاقتصادية؟",
+    a: ["لأن الغش يُلغي الرضا الحقيقي", "لتسهيل التجارة فقط", "لزيادة الأرباح", "لضمان دفع الضرائب"],
+    correct: 0,
+    explain: "الغش والتدليس يلغيان التراضي الحقيقي، لذلك اشترط الإسلام الرضا الصحيح في المعاملات."
+  },
+  {
+    q: "ما الذي يحدث للدافع الاقتصادي عند وجود الظلم؟",
+    a: ["يضعف ويتوقف الإنتاج", "يزداد ويتطور", "لا يتأثر", "يتحول إلى منافسة مشروعة"],
+    correct: 0,
+    explain: "الظلم يُضعف الدافع الاقتصادي لأن الإنسان لا يعمل إذا علم أن ثمرة عمله ستُسلب منه."
+  },
+  {
+    q: "ما السبب الرئيسي في توزيع الثروة بشكل غير متساوٍ بين الناس؟",
+    a: ["اختلاف القدرات والمواهب والجهد", "الحظ والمصادفة فقط", "التدخل الحكومي", "الموقع الجغرافي"],
+    correct: 0,
+    explain: "ذكر الشيخ أن اختلاف القدرات والمواهب والجهد هو السبب الطبيعي في تفاوت الثروات."
+  },
+  {
+    q: "ما معنى تحويل الرمال إلى منتجات مصنّعة في سياق المحاضرة؟",
+    a: ["قيمة العمل والصناعة في تحويل المواد الخام", "التلاعب بالأسواق", "هدر الموارد الطبيعية", "الاعتماد على الاستيراد"],
+    correct: 0,
+    explain: "الشيخ أوضح أن الرمال (السليكا) تتحول إلى رقائق إلكترونية، مما يدل على قيمة العمل والتصنيع."
+  },
+  {
+    q: "ما العلاقة بين القوى واستغلالها في الأسواق الاقتصادية؟",
+    a: ["الأقوى يميل لاستغلال الأضعف", "القوة تؤدي دائماً للعدل", "الأسواق تضبط نفسها تلقائياً", "القوة لا تؤثر على الأسعار"],
+    correct: 0,
+    explain: "الشيخ أوضح أن الطبيعة البشرية (ظلوم جهول) تجعل الأقوى يميل لاستغلال الأضعف."
+  },
+  {
+    q: "ما آية سورة المطففين التي تتحدث عن الكيل والميزان؟",
+    a: ["وَيْلٌ لِلْمُطَفِّفِينَ", "وَأَوْفُوا الْكَيْلَ وَالْمِيزَانَ", "لَا تَأْكُلُوا أَمْوَالَكُم بِالْبَاطِلِ", "وَلَا تَبْخَسُوا النَّاسَ أَشْيَاءَهُمْ"],
+    correct: 0,
+    explain: "سورة المطففين تبدأ بـ (وَيْلٌ لِلْمُطَفِّفِينَ) وهي تحذير لمن يبخسون في الكيل."
+  },
+  {
+    q: "ما الكتاب الشهير الذي يُعدّ من أوائل الكتابات في الاقتصاد الإسلامي؟",
+    a: ["مقدمة ابن خلدون", "الأم للشافعي", "إحياء علوم الدين", "المستصفى للغزالي"],
+    correct: 0,
+    explain: "مقدمة ابن خلدون تُعدّ من أهم وأقدم الكتابات التي تناولت القوانين الاقتصادية بأسلوب علمي."
+  },
+  {
+    q: "ما معنى التخصص في الإنتاج اقتصادياً؟",
+    a: ["أن يتفرغ كل فرد لمجال معين ثم يتبادل مع الآخرين", "أن تنتج الدولة كل شيء بنفسها", "رفض التجارة الخارجية", "الاعتماد الكامل على الذات"],
+    correct: 0,
+    explain: "التخصص يعني أن يركز كل فرد على ما يجيده، ثم يتبادل مع غيره لتلبية احتياجاته."
+  },
+  {
+    q: "لماذا قال الشيخ أن الغش يُلغي التراضي؟",
+    a: ["لأن المخدوع لم يرضَ بالحقيقة بل بالكذب", "لأن الغش يزيد الأرباح", "لأن الغش ممارسة تجارية عادية", "لأن الدولة لا تراقب الأسواق"],
+    correct: 0,
+    explain: "التراضي الحقيقي يستلزم معرفة الحقيقة، فمن يشتري بناءً على كذب لم يرضَ حقيقةً."
+  },
+  // ========= من المحاضرة الثانية =========
+  {
+    q: "ما المذهب الاقتصادي الذي يُقدّس الحرية الشخصية المطلقة؟",
+    a: ["الليبرالية الغربية الرأسمالية", "الاشتراكية", "الاقتصاد الإسلامي", "الاقتصاد المختلط"],
+    correct: 0,
+    explain: "وصف الشيخ الليبرالية الغربية بأنها تُقدّس الحرية الشخصية المطلقة كـ(إله الهوى)."
+  },
+  {
+    q: "كيف وصف الشيخ تسليع المرأة في الغرب؟",
+    a: ["أن جمالها يرفع سعرها في الإعلانات والإغراء", "أنها تُعطى حقوقاً أكثر", "أنها تعمل في وظائف قيادية", "أنها تحظى بحماية قانونية"],
+    correct: 0,
+    explain: "قال الشيخ أن كل ما كانت المرأة أجمل وأكثر تكشفاً ارتفع سعرها في الإعلانات والإغراء."
+  },
+  {
+    q: "ما الفرق بين فقه المعاملات والاقتصاد الإسلامي؟",
+    a: ["فقه المعاملات يبحث الأحكام الشرعية للأفعال، والاقتصاد يدرس القوانين والعلاقات", "لا فرق بينهما", "فقه المعاملات أشمل من الاقتصاد", "الاقتصاد أقدم من فقه المعاملات"],
+    correct: 0,
+    explain: "فقه المعاملات = أحكام شرعية للبيع والشراء، الاقتصاد الإسلامي = دراسة القوانين والعلاقات الاقتصادية."
+  },
+  {
+    q: "ما الموازنة الأولى التي يُحقّقها الإسلام في الاقتصاد؟",
+    a: ["الموازنة بين الفرد والجماعة", "الموازنة بين الغني والفقير", "الموازنة بين الدولة والسوق", "الموازنة بين الاستهلاك والادخار"],
+    correct: 0,
+    explain: "الموازنة الأولى هي بين الفرد والجماعة، فالإسلام يُلبّي مصالح الاثنين معاً."
+  },
+  {
+    q: "ما الآية التي استشهد بها الشيخ على الموازنة بين الدنيا والآخرة؟",
+    a: ["ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة", "فإذا قضيت الصلاة فانتشروا في الأرض", "لا تلهيهم تجارة ولا بيع عن ذكر الله", "كل الآيات الثلاث صحيحة"],
+    correct: 3,
+    explain: "الشيخ استشهد بجميع الآيات الثلاث لإثبات موازنة الإسلام بين الدنيا والآخرة."
+  },
+  {
+    q: "ما المذهب الاقتصادي الذي كان موجوداً في الاتحاد السوفيتي ويُلغي الملكية الفردية؟",
+    a: ["الاشتراكية", "الرأسمالية", "الليبرالية", "الإسلامية"],
+    correct: 0,
+    explain: "المذهب الاشتراكي في الاتحاد السوفيتي كان يُلغي الملكيات الفردية ويجعل الجميع شركاء في الموارد."
+  },
+  {
+    q: "لماذا فشل المذهب الاشتراكي في تحفيز الإنتاج؟",
+    a: ["لأنه أزال الدافع الشخصي للإبداع والعمل", "لأنه سمح بالملكية الخاصة", "لأنه اعتمد على الدين", "لأنه فتح الأسواق للمنافسة"],
+    correct: 0,
+    explain: "عندما وفّرت الدولة كل شيء، اختفى الدافع الشخصي: لماذا أُبدع وأعمل إذا كل شيء مُؤمَّن؟"
+  },
+  {
+    q: "ما الموازنة الثالثة في الإسلام التي ذكرها الشيخ؟",
+    a: ["الموازنة بين الذكر والأنثى", "الموازنة بين الدين والدولة", "الموازنة بين المدينة والريف", "الموازنة بين الاستهلاك والإنتاج"],
+    correct: 0,
+    explain: "الموازنة الثالثة هي بين الذكر والأنثى: الإسلام يُقرّ الفروق الفطرية ويُعطي لكل جنس ما يناسبه."
+  },
+  {
+    q: "ما الآية القرآنية من سورة الليل التي استشهد بها لإثبات الفرق بين الذكر والأنثى؟",
+    a: ["وَمَا خَلَقَ الذَّكَرَ وَالْأُنثَى إِنَّ سَعْيَكُمْ لَشَتَّى", "خَلَقْنَاكُمْ مِنْ ذَكَرٍ وَأُنثَى", "الرِّجَالُ قَوَّامُونَ عَلَى النِّسَاءِ", "وَلِلرِّجَالِ عَلَيْهِنَّ دَرَجَةٌ"],
+    correct: 0,
+    explain: "الآية (وَمَا خَلَقَ الذَّكَرَ وَالْأُنثَى إِنَّ سَعْيَكُمْ لَشَتَّى) تُثبت أن السعي مختلف باختلاف الجنس."
+  },
+  {
+    q: "ما أهم مصدر لدى الاقتصادي المسلم وفق المحاضرة؟",
+    a: ["الاستنارة بنور القرآن الكريم", "الاقتصاد الكلاسيكي الغربي", "نظريات الثروة الأممية", "الإحصاء والرياضيات"],
+    correct: 0,
+    explain: "قال الشيخ أن أهم مصدر هو الاستنارة بنور الله (القرآن والسنة)."
+  },
+  {
+    q: "في ماذا يتفق الاقتصادي المسلم مع غير المسلم وفق المحاضرة؟",
+    a: ["في استكشاف قوانين الحياة الدنيا بالإحصاء والرياضيات", "في أهداف الاقتصاد النهائية", "في مفهوم الحلال والحرام", "في مصادر الثروة"],
+    correct: 0,
+    explain: "يتفقان في استخدام أدوات العلم (إحصاء، رياضيات) لاستكشاف قوانين الحياة الدنيا."
+  },
+  {
+    q: "ما مثال العلاقة الاقتصادية الذي ذكره الشيخ كنموذج للقوانين التي يستكشفها الاقتصاديون؟",
+    a: ["العلاقة بين التضخم والبطالة", "العلاقة بين العرض والطلب فقط", "العلاقة بين الذهب والنفط", "العلاقة بين الضرائب والإنفاق"],
+    correct: 0,
+    explain: "ذكر الشيخ العلاقة بين التضخم والبطالة كمثال على القوانين التي يستكشفها الاقتصاديون."
+  },
+  {
+    q: "ما الفرق بين الكنيسة والليبرالية الغربية في نظرة الشيخ؟",
+    a: ["كلاهما انحراف: الكنيسة رهبانية والليبرالية انحلال، وكلاهما ضد الفطرة", "الكنيسة أفضل من الليبرالية", "الليبرالية أفضل من الكنيسة", "كلاهما مستقيم في جانبه"],
+    correct: 0,
+    explain: "الشيخ قال أن الكنيسة تمتنع عن الزواج والعمل (رهبانية ضد الفطرة)، والليبرالية انحلال ضد الفطرة، وكلاهما انحراف."
+  },
+  {
+    q: "ما الآية التي تدل على أن الإنسان يعمل في دنياه بعد الصلاة؟",
+    a: ["فَإِذَا قُضِيَتِ الصَّلَاةُ فَانتَشِرُوا فِي الْأَرْضِ وَابْتَغُوا مِن فَضْلِ اللَّهِ", "إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ", "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ", "لَا تَأْكُلُوا أَمْوَالَكُم بِالْبَاطِلِ"],
+    correct: 0,
+    explain: "هذه الآية تأمر بالانتشار في الأرض وطلب الرزق بعد الصلاة، مما يدل على أن العمل للدنيا مشروع."
+  },
+  {
+    q: "ما الآية التي تصف الموازنة في الإنفاق التي ذكرها الشيخ؟",
+    a: ["وَلَا تَجْعَلْ يَدَكَ مَغْلُولَةً إِلَى عُنُقِكَ وَلَا تَبْسُطْهَا كُلَّ الْبَسْطِ", "وَآتِ ذَا الْقُرْبَى حَقَّهُ", "إِنَّ الْمُبَذِّرِينَ كَانُوا إِخْوَانَ الشَّيَاطِينِ", "وَفِي أَمْوَالِهِمْ حَقٌّ لِّلسَّائِلِ"],
+    correct: 0,
+    explain: "الآية تنهى عن البخل الشديد والإسراف الشديد، وهي موازنة قرآنية في الإنفاق."
+  },
+  {
+    q: "ما الذي يُعطيه القرآن للاقتصادي المسلم وفق الشيخ؟",
+    a: ["الموازين الحقيقية لكل شيء: الثروة والأسرة والزواج وغيرها", "تعليمات تفصيلية للتجارة فقط", "أسعار السوق الصحيحة", "طرق الادخار والاستثمار"],
+    correct: 0,
+    explain: "قال الشيخ أن القرآن يُعطي ميزاناً لكل شيء: الثروات، الرجل، المرأة، الأسرة، الزواج، وغيرها."
+  },
+  {
+    q: "ما وصف الشيخ للشخص الذي يُقدّس المال ويُبيح كل شيء من أجله؟",
+    a: ["عبد الدينار وعبد الدرهم وعبد الدولار", "رجل الأعمال الناجح", "المستثمر الحر", "الرأسمالي المتوازن"],
+    correct: 0,
+    explain: "استشهد الشيخ بالحديث النبوي (تعس عبد الدينار، تعس عبد الدرهم) ليصف من يُقدّس المال."
+  },
+  {
+    q: "ما اسم العالم الذي يُعدّ مؤسس علم الاجتماع؟",
+    a: ["ابن خلدون", "ابن تيمية", "ابن رشد", "الغزالي"],
+    correct: 0,
+    explain: "ابن خلدون يُعدّ مؤسس علم الاجتماع من خلال كتابه المقدمة."
+  },
+  {
+    q: "ما مثال القرآن الكريم على الموازنة بين العبادة والعمل؟",
+    a: ["رجال لا تلهيهم تجارة ولا بيع عن ذكر الله", "الذين يقيمون الصلاة ويؤتون الزكاة", "الذين يتوكلون على الله", "الذين يتركون الدنيا رهبانية"],
+    correct: 0,
+    explain: "الآية تصف المؤمنين الذين يتاجرون ويبيعون لكنهم لا ينسون ذكر الله، وهذا هو التوازن المطلوب."
+  },
+  {
+    q: "ما النقطة الثانية التي يُفيد منها الاقتصادي المسلم غير الوحي؟",
+    a: ["النظر في سنن الحياة وقوانينها الدنيوية", "تقليد الغرب في نظرياته", "الاعتماد على الحدس والتخمين", "رفض كل ما جاء من غير المسلمين"],
+    correct: 0,
+    explain: "الأمر الثاني: النظر في سنن الحياة وقوانينها التي يمكن استكشافها بالإحصاء والرياضيات."
+  },
+  {
+    q: "ما الخطأ الذي حذّر منه الشيخ بقوة في فهم الإسلام والدنيا؟",
+    a: ["الظن بأن الإسلام يأمر بترك العمل للدنيا", "الاهتمام بالدنيا أكثر من الآخرة", "ترك الصلاة من أجل العمل", "الادخار على حساب الإنفاق"],
+    correct: 0,
+    explain: "حذّر الشيخ بشدة من من يظن أن الإسلام يدعو لترك الدنيا، قائلاً إن هذا خطأ خطير ومغالطة."
+  },
+  {
+    q: "ما المقصود بـ (دار ممر) في وصف الدنيا؟",
+    a: ["الدنيا وسيلة للآخرة وليست هدفاً نهائياً", "الدنيا لا قيمة لها أبداً", "الدنيا تساوي الآخرة في الأهمية", "الدنيا أهم من الآخرة للمسلم"],
+    correct: 0,
+    explain: "الدنيا دار ممر أي وسيلة وطريق، والآخرة هي الهدف والغاية والمقر الحقيقي."
+  },
+  {
+    q: "ما موقف الإسلام من الفروق بين الرجل والمرأة في الأعمال والمهام؟",
+    a: ["يُقرّها ويُعطي لكل جنس ما يناسبه من العمل", "يرفضها ويُساوي بينهما تماماً", "يجعل المرأة أعلى مكانةً من الرجل", "يمنع المرأة من أي عمل"],
+    correct: 0,
+    explain: "الإسلام يُقرّ الفروق الفطرية والخلقية والنفسية بين الذكر والأنثى ويُعطي لكل جنس ما يناسبه."
+  },
+  {
+    q: "ما الانحراف الذي يصفه الشيخ بـ(لا يمكن تخيّله) إذا ابتعد الإنسان عن نور الله؟",
+    a: ["لا حدود له وقد يصل إلى دركات من الانحطاط تتجاوز الوصف", "يبقى في حدود معقولة", "يصحح نفسه بالتجربة", "يعود للفطرة تدريجياً"],
+    correct: 0,
+    explain: "قال الشيخ أن الانحراف بدون نور الله لا قاع له: (ليس 10 متر ولا 100 متر ولا 10 كيلو)."
+  },
+  {
+    q: "بماذا ضرب الشيخ مثالاً على التطور المنحرف في الغرب تجاه الأسرة؟",
+    a: ["إقرار المحكمة العليا الأمريكية بتسجيل أسر من نفس الجنس", "قوانين تحرير المرأة في العمل", "قوانين الميراث العادلة", "قرارات الرعاية الاجتماعية"],
+    correct: 0,
+    explain: "ذكر الشيخ قرار المحكمة العليا الأمريكية بالاعتراف بالزواج المثلي وتسجيله قانونياً."
+  },
+  {
+    q: "ما الفرق بين المذهب الاشتراكي والليبرالي في نظرة الشيخ؟",
+    a: ["الاشتراكية تُلغي الملكية الفردية، الليبرالية تُطلق الحرية الفردية المطلقة، وكلاهما انحراف", "الاشتراكية أفضل", "الليبرالية أفضل", "كلاهما صحيح في حدود"],
+    correct: 0,
+    explain: "الاشتراكية تُلغي الحقوق الفردية، والليبرالية تتجاوز حدود الفطرة، وكلاهما انحراف عن الوسطية الإسلامية."
+  },
+  {
+    q: "ما الذي يجمع قراءة كتب الاقتصاد المعاصر مع الحذر المطلوب؟",
+    a: ["قبول قوانينها الاستقرائية ورفض مذاهبها وآرائها المنحرفة", "رفض كل ما فيها", "قبول كل ما فيها", "قراءتها بدون تفكير نقدي"],
+    correct: 0,
+    explain: "قال الشيخ: اقبل القوانين العلمية التي تقيس العلاقات، واحذر المذاهب والآراء الفكرية المنحرفة."
+  },
+  {
+    q: "ما وظيفة القرآن الكريم التي أكدها الشيخ في الحياة الاقتصادية؟",
+    a: ["نور يكشف ظلمات الحياة ويُعطي الموازين الحقيقية", "دستور قانوني للمعاملات فقط", "كتاب تاريخي للأنبياء", "مجموعة من الأحكام الفقهية"],
+    correct: 0,
+    explain: "الشيخ أكد أن القرآن نور: (قد جاءكم من الله نور وكتاب مبين) يُعطي الموازين الحقيقية لكل شيء."
+  },
+  {
+    q: "ما علاقة الاقتصاد بعلم الاجتماع في نظرة ابن خلدون؟",
+    a: ["الاقتصاد جزء من العلوم الإنسانية التي أسّسها ابن خلدون في المقدمة", "الاقتصاد مستقل تماماً عن علم الاجتماع", "ابن خلدون رفض علم الاقتصاد", "علم الاجتماع جاء بعد الاقتصاد بقرون"],
+    correct: 0,
+    explain: "ابن خلدون في مقدمته أسّس علم الاجتماع وكان الاقتصاد جزءاً من رؤيته الشاملة للعلوم الإنسانية."
+  },
+  {
+    q: "ما المثال الذي ضربه الشيخ على أن المسلم يجمع بين الدين والعمل؟",
+    a: ["طالب ابتدائي يريد الصلاة وحفظ القرآن والزواج والطيران وفتح دكان", "عالم ديني لا يعمل إلا في الفتوى", "رجل أعمال لا يُصلّي", "راهب يعيش في الكنيسة"],
+    correct: 0,
+    explain: "ضرب مثالاً طريفاً: طالب في الابتدائي يقول أريد أُصلّي وأتزوج وأحفظ القرآن وأصير طيار وأفتح دكان - وهذا طبيعي في الإسلام."
+  },
+  {
+    q: "ما نظرة الليبرالية الغربية لحقوق المرأة كما وصفها الشيخ؟",
+    a: ["جعل تسليع المرأة هو (الحقوق والحرية)", "إعطاء المرأة حقوقاً سياسية حقيقية", "حماية المرأة من الاستغلال", "تحقيق المساواة الكاملة بالفرص"],
+    correct: 0,
+    explain: "قال الشيخ: الليبرالية الغربية تُسمّي تسليع المرأة (حقوقاً وحرية)، وهذا في حقيقته استغلال لا تحرير."
+  },
+  {
+    q: "ما الموقف الإسلامي من كون المسلم تاجراً ومؤمناً في نفس الوقت؟",
+    a: ["جائز ومطلوب بل هو الأصل الإسلامي", "يستلزم الاختيار بين أحدهما", "التجارة تُضعف الإيمان دائماً", "الإيمان يمنع الاشتغال بالتجارة"],
+    correct: 0,
+    explain: "أكد الشيخ أن الجمع بين الإيمان والتجارة هو الأصل الإسلامي، ولا تعارض بينهما."
+  },
+  {
+    q: "ما المذاهب التي ذكرها الشيخ كنموذج للانحراف الاقتصادي؟",
+    a: ["الليبرالية والاشتراكية ورهبانية الكنيسة", "الليبرالية فقط", "الاشتراكية فقط", "الإسلام والليبرالية"],
+    correct: 0,
+    explain: "ذكر الشيخ ثلاثة نماذج للانحراف: الليبرالية (إطلاق الهوى)، الاشتراكية (إلغاء الفردية)، رهبانية الكنيسة (رفض الدنيا)."
+  },
+  {
+    q: "ما الدرس المستفاد من حديث (تعس عبد الدينار) في السياق الاقتصادي؟",
+    a: ["المال وسيلة لا غاية، ومن جعله إلهاً خسر دنياه وآخرته", "ينبغي رفض جمع المال كلياً", "الثروة تُسعد صاحبها دائماً", "المال لا قيمة له في الإسلام"],
+    correct: 0,
+    explain: "الحديث يُحذّر من تقديس المال وجعله الهدف الأسمى، فمن فعل ذلك خسر سعادته في الدنيا والآخرة."
+  },
+  {
+    q: "ما السبب الذي ذكره الشيخ لفضائح الكنائس في الغرب؟",
+    a: ["مناقضة الفطرة بالامتناع عن الزواج تؤدي حتماً للانحراف", "ضعف الرقابة الحكومية", "فساد القائمين على الكنائس شخصياً", "انتشار وسائل التواصل الاجتماعي"],
+    correct: 0,
+    explain: "قال الشيخ أن من يُناقض فطرته يقع في المصائب؛ الامتناع عن الزواج يخالف الفطرة فيؤدي للانحراف."
+  },
+  {
+    q: "كيف يختلف المسلم عن الكنيسة في النظرة للدنيا؟",
+    a: ["المسلم يعمل للدنيا والآخرة معاً، والكنيسة ترفض الدنيا رهبانية", "المسلم يرفض الدنيا مثل الكنيسة", "كلاهما يجمع الدنيا والآخرة", "الكنيسة أكثر اهتماماً بالدنيا"],
+    correct: 0,
+    explain: "الإسلام يُقرّ العمل في الدنيا ويُشجع عليه، عكس الرهبانية التي ترفض الدنيا وتعتبرها وسخاً."
+  },
+  {
+    q: "ما الأسس التي يقوم عليها الاقتصادي المسلم وفق المحاضرة؟",
+    a: ["الاستنارة بالوحي + النظر في سنن الحياة + الموازنات الثلاث", "الوحي فقط", "العلم الحديث فقط", "الخبرة الميدانية فقط"],
+    correct: 0,
+    explain: "الاقتصادي المسلم يقوم على: الوحي (القرآن والسنة) + سنن الحياة (العلم والإحصاء) + الموازنات الإسلامية."
+  },
+  {
+    q: "ما الذي يُميّز الاقتصاد الإسلامي عن غيره من المذاهب الاقتصادية؟",
+    a: ["انطلاقه من عبودية الله وتوازنه بين الفرد والجماعة والدنيا والآخرة", "اعتماده على القوانين الغربية فقط", "رفضه لأي علم من خارج الإسلام", "تركيزه على الربح المادي فقط"],
+    correct: 0,
+    explain: "الاقتصاد الإسلامي يتميز بمصدره الرباني وموازناته الثلاث التي لم تُحسنها المذاهب الأخرى."
+  },
+
+  // ====== أسئلة إضافية مفصّلة من المحاضرة الأولى ======
+  {
+    q: "ما معنى كلمة (الاقتصاد) في أصلها اللغوي؟",
+    a: ["التوسط والاعتدال وعدم التطرف", "الربح والكسب", "التخزين والادخار", "التجارة الدولية"],
+    correct: 0,
+    explain: "أصل كلمة (الاقتصاد) في اللغة العربية يعني التوسط والاعتدال، من قصد الطريق أي استقامته."
+  },
+  {
+    q: "ما المعدنان اللذان ذكرهما الشيخ كمثال على الموارد الطبيعية؟",
+    a: ["الذهب والنفط", "الفضة والنحاس", "الحديد والفحم", "الألماس والغاز"],
+    correct: 0,
+    explain: "ذكر الشيخ الذهب والنفط تحديداً كمثالين على المعادن ضمن الموارد الطبيعية."
+  },
+  {
+    q: "ما المورد الطبيعي الثالث الذي ذكره الشيخ إلى جانب الزراعة والمعادن؟",
+    a: ["البحار والأسماك", "الغابات والأخشاب", "الأنهار والمياه", "الرياح والشمس"],
+    correct: 0,
+    explain: "ذكر الشيخ البحار (الأسماك) كمورد طبيعي ثالث إلى جانب الزراعة والمعادن."
+  },
+  {
+    q: "ما الذي يحتاجه الصياد الذي لا يملكه في مثال التخصص؟",
+    a: ["المكيّف", "الخبز", "الملابس", "السيارة"],
+    correct: 0,
+    explain: "في مثال الشيخ: الصياد يملك السمك لكنه يحتاج مكيفاً، وصاحب المكيفات يحتاج السمك."
+  },
+  {
+    q: "ما السنّة الكونية التي كشفها ابن خلدون في المقدمة؟",
+    a: ["أن الإنسان مدني بطبعه ولا يستطيع الاستغناء عن الاجتماع والتعاون", "أن الثروة تتركّز دائماً في يد الأقوياء", "أن الدول تسقط حتماً بعد ثلاثة أجيال", "أن التجارة أساس الحضارة"],
+    correct: 0,
+    explain: "السنّة الكونية التي كشفها ابن خلدون: الإنسان مدني بطبعه ويحتاج حتماً للتعاون مع بني جنسه."
+  },
+  {
+    q: "في سياق الاقتصاد الإسلامي، ما الآية التي تشترط التراضي في التجارة؟",
+    a: ["إلا أن تكون تجارة عن تراضٍ منكم", "وأحل الله البيع وحرّم الربا", "لا تأكلوا أموالكم بينكم بالباطل", "يا أيها الذين آمنوا أوفوا بالعقود"],
+    correct: 0,
+    explain: "الآية (إلا أن تكون تجارة عن تراضٍ منكم) تشترط صراحةً الرضا المتبادل في العقود."
+  },
+  {
+    q: "ما نوع الغش الذي يُلغي عقد البيع في الإسلام؟",
+    a: ["أي غش يُزيّف حقيقة السلعة ويمنع الرضا الحقيقي", "الغش في الكمية فقط", "الغش في السعر فقط", "الغش المتعمد دون غيره"],
+    correct: 0,
+    explain: "أي غش يُخفي حقيقة السلعة أو يُضلل المشتري يُلغي التراضي لأن الرضا بُني على معلومات كاذبة."
+  },
+  {
+    q: "ما الذي طلبه النبي شعيب من قومه أهل مدين؟",
+    a: ["إيفاء الكيل والميزان وعدم البخس في حقوق الناس", "ترك عبادة الأوثان فقط", "دفع الزكاة", "إقامة الصلاة"],
+    correct: 0,
+    explain: "النبي شعيب نهى قومه بالتحديد عن التطفيف في الكيل والميزان وبخس الناس حقوقهم."
+  },
+  {
+    q: "ما دلالة وصف الإنسان بـ(ظلوم جهول) على تنظيم الاقتصاد؟",
+    a: ["أن طبيعة الإنسان تستلزم وجود تشريع وقوانين تضبط سلوكه الاقتصادي", "أن الإنسان غير قادر على التجارة", "أن الاقتصاد الحر أفضل لأن الإنسان يتعلم من أخطائه", "أن الحكومة يجب أن تتحكم في كل شيء"],
+    correct: 0,
+    explain: "كون الإنسان ظلوماً جهولاً يعني أنه لا بد من تشريع رباني يضبط تعاملاته ويمنع الظلم والجهل."
+  },
+  {
+    q: "ما العلاقة بين القوة الاقتصادية والظلم في المحاضرة؟",
+    a: ["القوي يميل لاستغلال الضعيف وابتزازه إن لم يُقيَّد بتشريع", "القوة دائماً تعني العدل", "الضعفاء هم من يظلمون الأقوياء", "لا علاقة بين القوة والظلم"],
+    correct: 0,
+    explain: "الشيخ أوضح أن القوي يميل لاستغلال الأضعف بسبب طبيعة الإنسان (ظلوم جهول) إن لم يُوجد تشريع."
+  },
+  {
+    q: "ما المادة الخام التي ذكرها الشيخ كمثال على تحويل المواد البسيطة لمنتجات عالية القيمة؟",
+    a: ["الرمال (السليكا) التي تتحول لرقائق إلكترونية", "النفط الخام الذي يتحول لبنزين", "الحديد الذي يتحول لفولاذ", "القطن الذي يتحول لأقمشة"],
+    correct: 0,
+    explain: "ضرب الشيخ مثال الرمال (السليكا) التي تتحول إلى رقائق إلكترونية، مما يُجسّد قيمة الصناعة والتصنيع."
+  },
+  {
+    q: "لماذا يتوقف الإنتاج عند انتشار الظلم؟",
+    a: ["لأن الإنسان لا يعمل إذا علم أن ثمرة جهده ستُسرق أو تُنتزع منه", "لأن الظلم يُقلل رأس المال", "لأن الدولة تُعاقب المنتجين", "لأن الأسواق تنهار تلقائياً"],
+    correct: 0,
+    explain: "الدافع للعمل مرتبط بالأمل في الحصول على ثمرة العمل، فإذا انتفى هذا الأمل بالظلم توقف الإنتاج."
+  },
+  {
+    q: "ما أهم سبب لتفاوت الثروات الطبيعي في المجتمع وفق المحاضرة؟",
+    a: ["اختلاف القدرات والمواهب الفردية والجهد المبذول", "الحظ والطالع", "التمييز والمحسوبية", "الإرث والوراثة فقط"],
+    correct: 0,
+    explain: "الشيخ أكد أن التفاوت الطبيعي في الثروات مرده اختلاف القدرات والمواهب والجهد بين الناس."
+  },
+  {
+    q: "ما المقصود بـ(إدارة الثروات الدنيوية) كتعريف للاقتصاد؟",
+    a: ["الدراسة العلمية لكيفية استخدام الموارد المحدودة لتلبية الاحتياجات", "جمع الأموال وتخزينها", "التجارة الدولية وحدها", "نظام الضرائب الحكومي"],
+    correct: 0,
+    explain: "إدارة الثروات تعني التنظيم الرشيد للموارد المتاحة لتلبية الاحتياجات البشرية بأكفأ طريقة."
+  },
+  {
+    q: "ما الفرق بين التبادل بالمقايضة وبالنقود كما يُفهم من مثال الصياد؟",
+    a: ["المقايضة مباشرة (سمك مقابل مكيّف) بينما النقود وسيط يُسهّل التبادل", "المقايضة أفضل من النقود دائماً", "النقود تُلغي الحاجة للتخصص", "كلاهما متساوي في الكفاءة"],
+    correct: 0,
+    explain: "المقايضة تستلزم توافق الحاجتين في نفس الوقت، بينما النقود وسيط يُسهّل التبادل بشكل كبير."
+  },
+  {
+    q: "ما الكتاب الذي يُعدّ ابن خلدون من خلاله مؤسساً لعلم الاجتماع؟",
+    a: ["المقدمة", "الوسيط", "الفصل في الملل والنحل", "معجم البلدان"],
+    correct: 0,
+    explain: "كتاب (المقدمة) لابن خلدون هو الذي أهّله ليكون مؤسساً لعلم الاجتماع الإنساني."
+  },
+  {
+    q: "ما الذي يُضمنه الإسلام من خلال اشتراط الكيل والميزان العادلين؟",
+    a: ["الثقة في المعاملات وضمان حقوق الطرفين", "زيادة حجم التجارة فقط", "منع الاحتكار", "تحديد أسعار السوق"],
+    correct: 0,
+    explain: "الكيل والميزان العادلان يضمنان ثقة الناس في المعاملات وحصول كل طرف على حقه الكامل."
+  },
+  {
+    q: "ما الذي يُقلّل دافعية الإنتاج أكثر شيء وفق مبادئ الاقتصاد الإسلامي في المحاضرة؟",
+    a: ["الظلم وانعدام الأمان على الممتلكات", "ارتفاع الضرائب قليلاً", "المنافسة التجارية الشديدة", "انخفاض الأسعار"],
+    correct: 0,
+    explain: "الظلم وعدم الأمان على الممتلكات يُقلّلان دافعية الإنتاج لأن المنتج يفقد الأمل في الثمرة."
+  },
+  {
+    q: "ما السلعة التي كان أهل مدين يبخسون الناس فيها بالتحديد؟",
+    a: ["يبخسون في الكيل والميزان بأنواعهم", "في الذهب فقط", "في الطعام دون غيره", "في الأقمشة والملابس"],
+    correct: 0,
+    explain: "أهل مدين كانوا يُطففون في الكيل والميزان عموماً، أي يأخذون أكثر ويُعطون أقل من الحق."
+  },
+
+  // ====== أسئلة إضافية مفصّلة من المحاضرة الثانية ======
+  {
+    q: "ما الذي يُساويه الشيخ بعبادة إله الهوى في الليبرالية؟",
+    a: ["تقديس الحرية الشخصية المطلقة بلا حدود ولا ضوابط", "حرية التجارة الاقتصادية", "حق الملكية الخاصة", "الديمقراطية السياسية"],
+    correct: 0,
+    explain: "الشيخ قال أن إله الليبرالية هو الهوى، أي الحرية الشخصية المطلقة التي لا يحدها دين ولا خُلق."
+  },
+  {
+    q: "من الذي قال (لا أحد يقول لي شيء ولا أحد يستنكر علي) وفق وصف الشيخ؟",
+    a: ["صاحب الهوى الليبرالي الذي يتبع شهواته بلا قيود", "الإنسان المؤمن الحر", "الحاكم المستبد", "التاجر الرأسمالي"],
+    correct: 0,
+    explain: "هذه العبارة تصف عقلية من يتبع هواه في الليبرالية الغربية: لا سلطة دينية ولا اجتماعية عليه."
+  },
+  {
+    q: "ما العبارة التي استخدمها الشيخ لوصف درجة الانحطاط الغربي؟",
+    a: ["دركات من الانحطاط في الأخلاق والفكر والفطرة", "درجات من التطور", "مراحل من الحضارة", "مستويات من التقدم"],
+    correct: 0,
+    explain: "استخدم الشيخ كلمة (دركات) لا (درجات) للتعبير عن النزول نحو الأسفل في الانحطاط الأخلاقي."
+  },
+  {
+    q: "ما كلفة استئجار الرحم لتسعة أشهر كما ذكر الشيخ تقريباً؟",
+    a: ["عشرة آلاف دولار", "ألف دولار", "مئة ألف دولار", "خمسة وعشرون ألف دولار"],
+    correct: 0,
+    explain: "ذكر الشيخ أن استئجار الرحم لتسعة أشهر يكلّف نحو عشرة آلاف دولار كمثال على تسليع الأمومة."
+  },
+  {
+    q: "ما الذي تحوّل إلى (دولارات) في وصف الشيخ للغرب؟",
+    a: ["الأبوة والأمومة والبنوة وكل المعاني الإنسانية الفطرية", "التعليم والصحة فقط", "الدين والعبادة", "العمل والإنتاج"],
+    correct: 0,
+    explain: "قال الشيخ بأسى: (ذهب معنا البنوة والأمومة والأبوة، صار دولارات) إشارة لتسليع الأسرة."
+  },
+  {
+    q: "ما الحديث النبوي الذي استشهد به الشيخ على ذم عبودية المال؟",
+    a: ["تعس عبد الدينار تعس عبد الدرهم تعس وانتكس", "الدنيا سجن المؤمن وجنة الكافر", "من أصبح والدنيا أكبر همه شتّت الله أمره", "المال والبنون زينة الحياة الدنيا"],
+    correct: 0,
+    explain: "الحديث (تعس عبد الدينار، تعس عبد الدرهم، تعس وانتكس) يصف ذلة من يجعل المال معبوده."
+  },
+  {
+    q: "ما المثال الذي ذكره الشيخ على أن الرهبانية تُفضي للانحراف الجنسي؟",
+    a: ["الفضائح الجنسية في الكنائس الغربية بسبب تحريم الزواج على الرهبان", "فضائح السياسيين", "انتشار المخدرات في الأديرة", "الفساد المالي في الكنائس"],
+    correct: 0,
+    explain: "قال الشيخ: الرهبان الذين يمتنعون عن الزواج مناقضةً للفطرة يقعون في فضائح جنسية لأن الفطرة لا تُكبَت."
+  },
+  {
+    q: "ما الذي تُحرّمه الكنيسة على الرهبان والراهبات في الغرب؟",
+    a: ["الزواج والعمل والتكسّب والوظيفة", "الأكل والشرب", "الخروج من الكنيسة فقط", "الزواج فقط دون العمل"],
+    correct: 0,
+    explain: "الرهبان في الكنيسة يمتنعون عن الزواج والعمل والتكسّب والوظيفة معتبرين الدنيا (وسخاً)."
+  },
+  {
+    q: "ما عبارة الشيخ المعبّرة عن الغرابة في الواقع الغربي؟",
+    a: ["على بُعد 10 أمتار تجد الرهبانية المتشددة والليبرالية المنحلة معاً", "الغرب يجمع بين الخير والشر", "الغربيون منافقون", "الدين والإلحاد متجاوران دائماً"],
+    correct: 0,
+    explain: "قال الشيخ: الغريب أنك في الغرب تجد الكنيسة المتشددة على بُعد 10 أمتار من الليبرالية المنحلة."
+  },
+  {
+    q: "ما الذي تُوفّره الدولة الاشتراكية للمواطن وفق الحوار الذي ضربه الشيخ مثلاً؟",
+    a: ["الأكل والشرب أسبوعياً، والملابس شهرياً، والسكن", "المال النقدي فقط", "التعليم والصحة دون غيرهما", "فرص العمل المدفوعة الأجر"],
+    correct: 0,
+    explain: "في مثال الشيخ: الدولة الاشتراكية تقول: أكل وشرب أسبوعياً، ملابس شهرياً أو سنوياً، وسكن."
+  },
+  {
+    q: "لماذا يفقد الإنسان الرغبة في الإبداع في ظل الاشتراكية وفق الشيخ؟",
+    a: ["لأن دوافع الإبداع (السكن والملابس والطعام) مُؤمَّنة فلا داعي للجهد الزائد", "لأن الدولة تُعاقب المبدعين", "لأن الفن محظور في الاشتراكية", "لأن الاشتراكية لا تحترم الموهبة"],
+    correct: 0,
+    explain: "الشيخ طرح سؤالاً: لماذا تُبدع؟ لأنك تريد سكناً وعندك سكن! تريد ملبساً وعندك ملابس! فيزول الدافع."
+  },
+  {
+    q: "كيف يصف الاشتراكيون ملكية الموارد؟",
+    a: ["العمال والمجتمع شركاء في الموارد والمصانع بصفة مشتركة", "الدولة تملك كل شيء", "الأفراد يملكون الموارد للدولة", "لا ملكية لأحد"],
+    correct: 0,
+    explain: "الاشتراكية تقول: العمال والمجتمع شركاء في الموارد والمصانع، ولا ملكية خاصة للأفراد."
+  },
+  {
+    q: "ما الموازنة الثانية في الإسلام وأين تُخطئها المذاهب الأخرى؟",
+    a: ["الموازنة بين الدنيا والآخرة: الغرب يُقدّس الدنيا والكنيسة ترفضها، والإسلام يجمعهما", "الموازنة بين الغني والفقير", "الموازنة بين الدين والسياسة", "الموازنة بين الفرد والدولة"],
+    correct: 0,
+    explain: "الإسلام يجمع الدنيا والآخرة، بينما الغرب يُبالغ في الدنيا والرهبانية ترفضها، وكلاهما انحراف."
+  },
+  {
+    q: "ما الدليل القرآني الذي ذكره الشيخ على وجوب التوازن بين العمل وذكر الله؟",
+    a: ["رجال لا تلهيهم تجارة ولا بيع عن ذكر الله", "وما خلقت الجن والإنس إلا ليعبدون", "قل إن صلاتي ونسكي ومحياي ومماتي لله", "إن الصلاة كانت على المؤمنين كتاباً موقوتاً"],
+    correct: 0,
+    explain: "الآية تصف الرجال الذين يتاجرون ويبيعون لكنهم لا يغفلون عن ذكر الله، وهذا هو نموذج الإسلام."
+  },
+  {
+    q: "ما السورة الكريمة التي أقسم فيها الله بخلق الذكر والأنثى وتشتى سعيهما؟",
+    a: ["سورة الليل", "سورة الضحى", "سورة الشمس", "سورة الفجر"],
+    correct: 0,
+    explain: "سورة الليل تبدأ بـ(والليل إذا يغشى والنهار إذا تجلى وما خلق الذكر والأنثى إن سعيكم لشتى)."
+  },
+  {
+    q: "ما الشيء الذي أقسم به الله في سورة الليل قبل ذكر الذكر والأنثى؟",
+    a: ["الليل والنهار", "الشمس والقمر", "السماء والأرض", "الصبح والمساء"],
+    correct: 0,
+    explain: "أقسم الله في سورة الليل بالليل إذا يغشى والنهار إذا تجلى، ثم بخلق الذكر والأنثى."
+  },
+  {
+    q: "ما الفروق التي يُقرّها الإسلام بين الذكر والأنثى كما ذكرها الشيخ؟",
+    a: ["الفروق الفطرية والخلقية والنفسية والاجتماعية", "الفروق الجسدية فقط", "لا فروق بل مساواة تامة", "فروق في الحقوق فقط"],
+    correct: 0,
+    explain: "الإسلام يُقرّ الفروق الفطرية والخلقية والنفسية والاجتماعية بين الذكر والأنثى ويراعيها في الأحكام."
+  },
+  {
+    q: "ما الذي دعا إليه بعض الناس في الغرب بعد إقرار المساواة الكاملة بين الجنسين؟",
+    a: ["تغيير الجنس بالهرمونات ثم اختراع جنس ثالث لا ذكر ولا أنثى", "منح حقوق متساوية فقط", "إلغاء الفوارق الوظيفية", "تحديد نفس الأجور للجنسين"],
+    correct: 0,
+    explain: "الشيخ ذكر التسلسل: أولاً دعوا للمساواة، ثم تغيير الجنس بالهرمونات، ثم اختراع جنس ثالث لا ذكر ولا أنثى."
+  },
+  {
+    q: "ما الذي يُدركه كل أب وأم عن أطفالهم دليلاً على الفرق الفطري بين الجنسين؟",
+    a: ["يعرفون طباع الولد وطباع البنت لأن الفروق ظاهرة بالطبيعة والخلقة والفطرة", "لا يُدركون فرقاً أصلاً", "يُدركون فروقاً مصطنعة بالتربية فقط", "يُدركون فروقاً جسدية فقط"],
+    correct: 0,
+    explain: "قال الشيخ: كل أب وأم يعرفون طباع أبنائهم وبناتهم؛ فالفروق الفطرية حقيقة يُدركها كل إنسان سليم."
+  },
+  {
+    q: "ما العبارة القرآنية التي استشهد بها الشيخ على موازنة الإنفاق؟",
+    a: ["لا تجعل يدك مغلولة إلى عنقك ولا تبسطها كل البسط فتقعد ملوماً محسوراً", "وآتِ ذا القربى حقه والمسكين", "إن المبذرين كانوا إخوان الشياطين", "ولا تُسرفوا إنه لا يحب المسرفين"],
+    correct: 0,
+    explain: "الآية تنهى عن البخل المطلق (اليد المغلولة) وعن الإسراف المطلق (البسط الكامل) في نفس الوقت."
+  },
+  {
+    q: "ما وصف القرآن للنور الذي يُضيء للإنسان طريقه في الحياة؟",
+    a: ["قد جاءكم من الله نور وكتاب مبين", "الله نور السماوات والأرض", "وجعلنا من الماء كل شيء حي", "إنا أنزلناه في ليلة القدر"],
+    correct: 0,
+    explain: "الشيخ استشهد بالآية (قد جاءكم من الله نور وكتاب مبين) ليُبين أن القرآن هو المصدر الإلهي للهداية."
+  },
+  {
+    q: "ما النظير الذي يُقابل فقه المعاملات في القانون الوضعي عند غير المسلمين؟",
+    a: ["القانون التجاري والقانون المالي", "الاقتصاد الكلي", "القانون الجنائي", "قانون العمل"],
+    correct: 0,
+    explain: "نظير فقه المعاملات عند غير المسلمين هو القانون التجاري والقانون المالي المتعلق بالبيع والشراء."
+  },
+  {
+    q: "ما الذي يُقابل الاقتصاد الإسلامي عند غير المسلمين؟",
+    a: ["علم الاقتصاد بشكل عام", "القانون المدني", "علم الاجتماع", "علم الإدارة"],
+    correct: 0,
+    explain: "الاقتصاد الإسلامي يُقابله علم الاقتصاد (Economics) عند غير المسلمين بشكل عام."
+  },
+  {
+    q: "ما الأدوات التي يستخدمها الاقتصادي لاستكشاف قوانين الحياة الدنيا؟",
+    a: ["الإحصاء والرياضيات والبحث التجريبي", "الفقه والحديث فقط", "الحدس والتخمين", "الفلسفة وحدها"],
+    correct: 0,
+    explain: "الشيخ ذكر الإحصاء والرياضيات كأدوات رئيسية لاستكشاف العلاقات الاقتصادية في الحياة الدنيا."
+  },
+  {
+    q: "ما الموقف الصحيح من كتب الاقتصاد الغربية المعاصرة؟",
+    a: ["قبول قوانينها الاستقرائية الصحيحة ورفض مذاهبها وآرائها الفكرية المنحرفة", "رفضها كلياً لأنها من غير مسلمين", "قبولها كلياً لأن العلم لا دين له", "تجاهلها والاكتفاء بالتراث الإسلامي"],
+    correct: 0,
+    explain: "الموقف المتوازن: قبول القوانين العلمية الصحيحة التي تقيس العلاقات، وتنقية المذاهب والآراء الفكرية المنحرفة."
+  },
+  {
+    q: "ما ميزة كتاب ابن خلدون (المقدمة) من الناحية الاقتصادية؟",
+    a: ["أنه أسّس علم الاجتماع وناقش الظواهر الاقتصادية من منظور سنن كونية", "أنه كتاب فقهي بحت", "أنه أول كتاب عربي في التجارة", "أنه يتناول الاقتصاد الكلي الحديث"],
+    correct: 0,
+    explain: "المقدمة تُعالج الظواهر الاقتصادية ضمن إطار سنن كونية وقوانين اجتماعية، مما جعله مؤسساً لعلم الاجتماع."
+  },
+  {
+    q: "ما الدليل على أن الإسلام لا يدعو للرهبانية ولا للانغماس في الدنيا؟",
+    a: ["آية: فإذا قضيت الصلاة فانتشروا في الأرض + آية: لا تلهيهم تجارة عن ذكر الله", "آية واحدة فقط عن الدنيا", "أحاديث ترك الدنيا", "القياس على سلوك الأنبياء"],
+    correct: 0,
+    explain: "الآيتان معاً تُوضّحان أن الإسلام يأمر بالعمل بعد الصلاة وفي نفس الوقت يحذر من الانشغال عن الذكر."
+  },
+  {
+    q: "ما الذي يُعطيه القرآن الكريم لكل شيء في حياة الاقتصادي المسلم؟",
+    a: ["قدره ووزنه الحقيقي: هذا مقبول وهذا ممنوع وهذا واجب وهذا حرام", "أرقاماً ومعادلات اقتصادية", "تعليمات تجارية تفصيلية", "جداول أسعار ثابتة"],
+    correct: 0,
+    explain: "القرآن يُعطي كل شيء وزنه: الثروة، الأسرة، الزواج، المرأة، الرجل - وميزان ما هو مقبول ومرفوض وحرام."
+  },
+  {
+    q: "ما العبارة التي قالها الشيخ عن من لم يجعل الله له نوراً؟",
+    a: ["ومن لم يجعل الله له نوراً فما له من نور", "ضلّ سواء السبيل", "وقع في الهلاك", "خسر الدنيا والآخرة"],
+    correct: 0,
+    explain: "الشيخ استشهد بالآية القرآنية (ومن لم يجعل الله له نوراً فما له من نور) ليُبين خطورة الانحراف عن الهداية."
+  },
+  {
+    q: "ما الهدف النهائي لعمل الإنسان المسلم في الدنيا وفق المحاضرة؟",
+    a: ["الآخرة هي الهدف والغاية والدنيا وسيلة وممر", "تحقيق الرفاه المادي أولاً", "خدمة المجتمع قبل كل شيء", "جمع الثروة لتركها للأبناء"],
+    correct: 0,
+    explain: "الإسلام يجعل الآخرة الهدف والغاية، والدنيا وسيلة لبلوغها، فيعمل في دنياه لآخرته."
+  },
+  {
+    q: "ما العلاقة بين التضخم والبطالة التي ذكرها الشيخ كمثال؟",
+    a: ["علاقة عكسية: ارتفاع التضخم يؤثر على معدل البطالة وهذا يُستكشف بالاستقراء", "لا علاقة بينهما", "علاقة طردية دائماً", "التضخم يُقضي على البطالة تماماً"],
+    correct: 0,
+    explain: "ذكر الشيخ العلاقة بين التضخم والبطالة كمثال على قوانين اقتصادية تُستكشف بالاستقراء والإحصاء."
+  },
+  {
+    q: "ما العبارة التي قالها الشيخ عن حجم الانحطاط الغربي؟",
+    a: ["ليس 10 متر ولا 100 متر ولا 10 كيلو، لا يمكن التنبؤ بقاعه", "محدود ومعروف", "وصل لقاعه ولن ينزل أكثر", "يمكن علاجه بالقانون"],
+    correct: 0,
+    explain: "قال الشيخ: القاع الذي ينزل إليه من انحرف عن نور الله ليس 10 متر ولا 100 متر ولا 10 كيلو."
+  },
+  {
+    q: "ما أول خطوة لإعادة المنحرف إلى الصواب وفق الشيخ؟",
+    a: ["إعادته لإنسانيته وفطرته الطبيعية أولاً قبل الإسلام", "دعوته للإسلام مباشرة", "تعليمه القرآن الكريم أولاً", "فرض القانون عليه"],
+    correct: 0,
+    explain: "قال الشيخ: أول شيء نُعيده ليكون إنساناً بشراً، نُعيده لفطرته وإنسانيته، ثم يُمكن الحديث عن الإسلام."
+  },
+  {
+    q: "ما النتيجة المتوقعة لمن يعيش بدون نور الله وهداه؟",
+    a: ["يصل لدركات لا يمكن التنبؤ بها ولا يمكن تخيّلها لأي إنسان سليم الفطرة", "يتوقف عند حد معين", "يصحح نفسه بالتجربة والخطأ", "يعود للفطرة الطبيعية تلقائياً"],
+    correct: 0,
+    explain: "من انحرف عن نور الله لا قاع لانحطاطه، يصل لما لا يتخيله إنسان سليم الفطرة."
+  },
+  {
+    q: "ما المذاهب الاقتصادية المنحرفة التي ضلّت في الموازنة بين الفرد والجماعة؟",
+    a: ["الاشتراكية أذابت الفرد والليبرالية أذابت الجماعة", "الإسلام فقط أخطأ في هذه الموازنة", "الاشتراكية وحدها أخطأت", "الليبرالية وحدها أخطأت"],
+    correct: 0,
+    explain: "الاشتراكية أذابت الفرد في الجماعة وألغت الملكية الفردية، والليبرالية أطلقت الفرد بلا حدود وأضرت الجماعة."
+  },
+  {
+    q: "ما الشرط الإسلامي الأخلاقي الأهم لصحة المعاملات التجارية؟",
+    a: ["التراضي الحقيقي المبني على معلومات صادقة بلا غش ولا تدليس", "تحديد سعر عادل فقط", "مراقبة الدولة للبيع والشراء", "وجود شاهدين على كل عقد"],
+    correct: 0,
+    explain: "التراضي الحقيقي هو القلب النابض في المعاملات الإسلامية، وهو لا يتحقق مع الغش والتدليس."
+  },
+  {
+    q: "ما الآية من سورة الجمعة التي تأمر بالسعي في الأرض بعد الصلاة؟",
+    a: ["فإذا قضيت الصلاة فانتشروا في الأرض وابتغوا من فضل الله", "يا أيها الذين آمنوا إذا نودي للصلاة فاسعوا", "إن الصلاة تنهى عن الفحشاء والمنكر", "أقم الصلاة لدلوك الشمس"],
+    correct: 0,
+    explain: "هذه الآية من سورة الجمعة تأمر صراحةً بالسعي في الأرض وطلب الرزق بعد أداء صلاة الجمعة."
+  },
+  {
+    q: "ما الذي يُميّز الاقتصادي المسلم في تعامله مع العلوم الاقتصادية الحديثة؟",
+    a: ["يقبل القوانين العلمية الصحيحة ويرفض المذاهب الفكرية المنحرفة", "يرفض كل ما جاء من الغرب", "يقبل كل شيء بدون تمييز", "يستخدمها فقط في المباحات"],
+    correct: 0,
+    explain: "الاقتصادي المسلم يتعامل مع الاقتصاد الحديث بنظر نقدي: يقبل العلم الصحيح ويُنقّي المذاهب المنحرفة."
+  },
+  {
+    q: "ما المقصود بـ(سنن الحياة الدنيا) كمصدر معرفي ثانٍ للاقتصادي المسلم؟",
+    a: ["القوانين الطبيعية والاجتماعية الثابتة التي يمكن اكتشافها بالملاحظة والتجربة", "الأعراف والتقاليد الموروثة", "تجارب الأمم السابقة فقط", "الوحي الإلهي بشكل غير مباشر"],
+    correct: 0,
+    explain: "سنن الحياة هي قوانين طبيعية واجتماعية ثابتة يمكن اكتشافها بالإحصاء والرياضيات والتجربة."
+  },
+  {
+    q: "ما الآيات التي تتحدث عن البيوت التي تُذكر فيها اسم الله؟",
+    a: ["في بيوت أذن الله أن ترفع ويُذكر فيها اسمه يسبّح له فيها بالغدو والآصال", "في مساجد أُذن أن تُبنى", "في كل مكان يُذكر الله فيه", "في البيوت المؤمنة"],
+    correct: 0,
+    explain: "الآية تصف البيوت (وقيل المساجد) التي أذن الله أن ترفع ويُذكر فيها اسمه بالغدو والآصال."
+  },
+  {
+    q: "ما الوصف الصحيح لعلاقة ابن خلدون بالاقتصاد والاجتماع؟",
+    a: ["الاقتصاد عند ابن خلدون جزء لا يتجزأ من رؤيته الشاملة لعلم الاجتماع والعمران", "فصل الاقتصاد عن الاجتماع", "اهتم بالاقتصاد فقط دون الاجتماع", "أسّس الاقتصاد الإسلامي كعلم مستقل"],
+    correct: 0,
+    explain: "ابن خلدون رأى الاقتصاد جزءاً من منظومة العمران البشري والاجتماع، لا علماً مستقلاً بذاته."
+  },
+  {
+    q: "ما الذي يُميّز التراضي في الإسلام عن مجرد التوقيع على العقد؟",
+    a: ["يجب أن يكون مبنياً على علم ووضوح وخلوّ من الإكراه والتدليس", "التوقيع كافٍ لإثبات الرضا", "الرضا يُفترض في كل عقد موقّع", "الشهود يُعوّضون عن الرضا الحقيقي"],
+    correct: 0,
+    explain: "التراضي في الإسلام أعمق من التوقيع، فيجب أن يكون حقيقياً مبنياً على علم ووضوح وخلوّاً من الإكراه."
+  }
+];
+
+const PRIZES = [
+  "1,000", "2,000", "3,000", "5,000", "10,000",
+  "20,000", "30,000", "50,000", "75,000", "100,000",
+  "150,000", "200,000", "250,000", "500,000", "750,000",
+  "1,000,000"
+];
+
+const MILESTONES = [4, 9, 14]; // 0-indexed: Q5, Q10, Q15 are safe havens
+
+let currentQ = 0;          // index في قائمة queue الحالية
+let questions = [];        // الأسئلة الحالية (الجولة الأولى = كل الأسئلة مخلوطة)
+let wrongQueue = [];       // الأسئلة التي أخطأ فيها - ترجع لاحقاً
+let round = 1;             // الجولة الحالية
+let totalCorrect = 0;
+let totalWrong = 0;
+let lifelinesUsed = { fifty: false, phone: false, audience: false };
+let timerInterval = null;
+let timerSeconds = 45;
+let answersDisabled = false;
+let isReviewRound = false; // هل نحن في جولة مراجعة الأخطاء؟
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  questions = shuffle(ALL_QUESTIONS);
+  wrongQueue = [];
+  currentQ = 0;
+  round = 1;
+  totalCorrect = 0;
+  totalWrong = 0;
+  isReviewRound = false;
+  lifelinesUsed = { fifty: false, phone: false, audience: false };
+  document.getElementById('ll-50').disabled = false;
+  document.getElementById('ll-phone').disabled = false;
+  document.getElementById('ll-audience').disabled = false;
+  showScreen('game');
+  updateProgressBar();
+  loadQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateProgressBar() {
+  const total = questions.length;
+  const pct = total > 0 ? (currentQ / total) * 100 : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-num').textContent = currentQ + 1;
+  document.getElementById('q-total-num').textContent = total;
+
+  const label = isReviewRound
+    ? `🔄 جولة المراجعة - الأسئلة الخاطئة`
+    : (round > 1 ? `جولة ${round}` : '');
+  document.getElementById('round-label').textContent = label;
+
+  document.getElementById('score-correct').textContent = totalCorrect;
+  document.getElementById('score-wrong').textContent = totalWrong;
+}
+
+function loadQuestion() {
+  answersDisabled = false;
+  const q = questions[currentQ];
+
+  document.getElementById('question-text').textContent = q.q;
+  updateProgressBar();
+
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="answer-letter">${letters[i]}</span> ${ans}`;
+    btn.dataset.index = i;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerSeconds = 45;
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = '100%';
+  bar.style.background = 'linear-gradient(90deg, #FFD700, #FFA500)';
+
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    const pct = (timerSeconds / 45) * 100;
+    bar.style.width = pct + '%';
+    if (pct < 30) bar.style.background = 'linear-gradient(90deg, #dc2626, #ef4444)';
+    else if (pct < 60) bar.style.background = 'linear-gradient(90deg, #ea580c, #f97316)';
+
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      timeUp();
+    }
+  }, 1000);
+}
+
+function timeUp() {
+  if (answersDisabled) return;
+  answersDisabled = true;
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(btn => {
+    btn.disabled = true;
+    if (parseInt(btn.dataset.index) === q.correct) btn.classList.add('correct');
+  });
+  totalWrong++;
+  wrongQueue.push(q);
+  setTimeout(() => showFeedback(false, q), 1000);
+}
+
+function selectAnswer(idx) {
+  if (answersDisabled) return;
+  answersDisabled = true;
+  clearInterval(timerInterval);
+
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns[idx].classList.add('selected');
+  btns.forEach(b => b.disabled = true);
+
+  setTimeout(() => {
+    if (idx === q.correct) {
+      btns[idx].classList.remove('selected');
+      btns[idx].classList.add('correct');
+      totalCorrect++;
+      setTimeout(() => showFeedback(true, q), 800);
+    } else {
+      btns[idx].classList.add('wrong');
+      btns[q.correct].classList.add('correct');
+      totalWrong++;
+      wrongQueue.push(q);
+      setTimeout(() => showFeedback(false, q), 800);
+    }
+  }, 600);
+}
+
+function showFeedback(correct, q) {
+  const overlay = document.getElementById('feedback-overlay');
+  document.getElementById('fb-icon').textContent = correct ? '🎉' : '😔';
+
+  const titleEl = document.getElementById('fb-title');
+  titleEl.textContent = correct ? 'إجابة صحيحة! ✅' : 'إجابة خاطئة! ❌';
+  titleEl.className = 'feedback-title ' + (correct ? 'correct-title' : 'wrong-title');
+
+  document.getElementById('fb-msg').textContent = q.explain;
+
+  const remaining = questions.length - currentQ - 1;
+  const wrongPending = wrongQueue.length + (correct ? 0 : 1);
+
+  if (correct) {
+    document.getElementById('fb-prize').textContent =
+      remaining > 0 ? `باقي ${remaining} سؤال في هذه الجولة` : '🏁 انتهت الجولة!';
+    if (wrongPending > 0) {
+      document.getElementById('fb-prize').textContent +=
+        ` • ${wrongPending} سؤال خاطئ سيعود لاحقاً 🔄`;
+    }
+    launchConfetti();
+  } else {
+    document.getElementById('fb-prize').textContent =
+      `🔄 سيعود هذا السؤال مجدداً في جولة المراجعة`;
+  }
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.textContent = remaining > 0 ? 'السؤال التالي ←' : '📊 عرض النتيجة';
+  btnNext.onclick = nextQuestion;
+  btnNext.style.display = 'block';
+
+  overlay.classList.add('show');
+}
+
+function nextQuestion() {
+  document.getElementById('feedback-overlay').classList.remove('show');
+  document.getElementById('btn-next').onclick = nextQuestion;
+  currentQ++;
+
+  if (currentQ >= questions.length) {
+    // انتهت الجولة الحالية
+    if (wrongQueue.length > 0) {
+      // ابدأ جولة مراجعة الأخطاء
+      startReviewRound();
+    } else {
+      endGame();
+    }
+    return;
+  }
+  loadQuestion();
+}
+
+function startReviewRound() {
+  document.getElementById('feedback-overlay').classList.remove('show');
+  clearInterval(timerInterval);
+
+  // عرض شاشة انتقال بين الجولات
+  const overlay = document.getElementById('feedback-overlay');
+  document.getElementById('fb-icon').textContent = '🔄';
+  const titleEl = document.getElementById('fb-title');
+  titleEl.textContent = 'جولة المراجعة!';
+  titleEl.className = 'feedback-title correct-title';
+  document.getElementById('fb-msg').textContent =
+    `أحسنت! انتهيت من الجولة ${round}. الآن ستراجع الأسئلة التي أخطأت فيها.`;
+  document.getElementById('fb-prize').textContent =
+    `✅ صح: ${totalCorrect}  |  ❌ غلط: ${totalWrong}  |  🔄 للمراجعة: ${wrongQueue.length} سؤال`;
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.textContent = 'ابدأ المراجعة 🔄';
+  btnNext.onclick = () => {
+    overlay.classList.remove('show');
+    round++;
+    isReviewRound = true;
+    questions = shuffle(wrongQueue);
+    wrongQueue = [];
+    currentQ = 0;
+    // أعد خطوط النجاة
+    lifelinesUsed = { fifty: false, phone: false, audience: false };
+    document.getElementById('ll-50').disabled = false;
+    document.getElementById('ll-phone').disabled = false;
+    document.getElementById('ll-audience').disabled = false;
+    updateProgressBar();
+    loadQuestion();
+  };
+  btnNext.style.display = 'block';
+  overlay.classList.add('show');
+}
+
+function endGame() {
+  document.getElementById('feedback-overlay').classList.remove('show');
+  clearInterval(timerInterval);
+
+  const total = ALL_QUESTIONS.length;
+  const pct = Math.round((totalCorrect / total) * 100);
+
+  let icon, title, msg;
+  if (pct === 100) { icon = '🏆'; title = 'مثالي! أنت بطل!'; }
+  else if (pct >= 85) { icon = '🌟'; title = 'ممتاز جداً!'; }
+  else if (pct >= 70) { icon = '🎓'; title = 'جيد جداً!'; }
+  else if (pct >= 50) { icon = '📚'; title = 'جيد، راجع المحاضرة!'; }
+  else { icon = '💪'; title = 'حاول مرة أخرى!'; }
+
+  document.getElementById('end-icon').textContent = icon;
+  document.getElementById('end-title').textContent = title;
+  document.getElementById('end-prize').textContent = `${totalCorrect} / ${total}`;
+  document.getElementById('end-msg').textContent =
+    `نسبة نجاحك: ${pct}%  |  صح: ${totalCorrect}  |  غلط: ${totalWrong}  |  جولات: ${round}`;
+
+  if (pct >= 85) launchConfetti();
+  showScreen('end');
+}
+
+function restartGame() { showScreen('intro'); }
+
+// LIFELINES
+function useFiftyFifty() {
+  if (lifelinesUsed.fifty || answersDisabled) return;
+  lifelinesUsed.fifty = true;
+  document.getElementById('ll-50').disabled = true;
+
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.answer-btn');
+  const wrong = [];
+  btns.forEach((b, i) => { if (i !== q.correct) wrong.push(i); });
+  const toHide = shuffle(wrong).slice(0, 2);
+  toHide.forEach(i => btns[i].classList.add('hidden-50'));
+}
+
+function usePhone() {
+  if (lifelinesUsed.phone || answersDisabled) return;
+  lifelinesUsed.phone = true;
+  document.getElementById('ll-phone').disabled = true;
+
+  const q = questions[currentQ];
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  const correct = q.a[q.correct];
+  const hints = [
+    `أعتقد والله... الإجابة الصحيحة هي "${letters[q.correct]}" — ${correct}`,
+    `صديقك متأكد 90%: الجواب هو "${letters[q.correct]}" — ${correct}`,
+    `أنا درست هذا! الجواب هو "${correct}" — الخيار ${letters[q.correct]}`
+  ];
+  document.getElementById('phone-hint-text').textContent = hints[Math.floor(Math.random() * hints.length)];
+  document.getElementById('phone-overlay').style.display = 'flex';
+}
+
+function closePhone() {
+  document.getElementById('phone-overlay').style.display = 'none';
+}
+
+function useAudience() {
+  if (lifelinesUsed.audience || answersDisabled) return;
+  lifelinesUsed.audience = true;
+  document.getElementById('ll-audience').disabled = true;
+
+  const q = questions[currentQ];
+  const letters = ['أ', 'ب', 'ج', 'د'];
+  let pcts = [0, 0, 0, 0];
+  let remaining = 100;
+  const correctPct = 55 + Math.floor(Math.random() * 25);
+  pcts[q.correct] = correctPct;
+  remaining -= correctPct;
+
+  const others = [0, 1, 2, 3].filter(i => i !== q.correct);
+  others.forEach((i, idx) => {
+    if (idx === others.length - 1) {
+      pcts[i] = remaining;
+    } else {
+      const p = Math.floor(Math.random() * (remaining - (others.length - idx - 1)));
+      pcts[i] = p;
+      remaining -= p;
+    }
+  });
+
+  const barsDiv = document.getElementById('audience-bars');
+  barsDiv.innerHTML = '';
+  pcts.forEach((p, i) => {
+    barsDiv.innerHTML += `
+      <div class="bar-wrap">
+        <div class="bar-label">${letters[i]}</div>
+        <div class="bar-track" style="height:120px">
+          <div class="bar-fill" id="bar-${i}" style="height:0%"></div>
+        </div>
+        <div class="bar-pct">${p}%</div>
+      </div>`;
+  });
+
+  document.getElementById('audience-overlay').style.display = 'flex';
+  setTimeout(() => {
+    pcts.forEach((p, i) => {
+      document.getElementById(`bar-${i}`).style.height = p + '%';
+    });
+  }, 100);
+}
+
+function closeAudience() {
+  document.getElementById('audience-overlay').style.display = 'none';
+}
+
+// CONFETTI
+function launchConfetti() {
+  const colors = ['#FFD700', '#FFA500', '#ff6b6b', '#4ade80', '#60a5fa', '#f472b6'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-20px';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.width = (8 + Math.random() * 8) + 'px';
+      el.style.height = (8 + Math.random() * 8) + 'px';
+      el.style.animationDuration = (2 + Math.random() * 2) + 's';
+      el.style.animationDelay = Math.random() * 0.5 + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// STARS
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      width: ${size}px;
+      height: ${size}px;
+      --dur: ${2 + Math.random() * 4}s;
+      --delay: ${-Math.random() * 4}s;
+    `;
+    container.appendChild(s);
+  }
+}
+
+createStars();
+</script>
+</body>
+</html>

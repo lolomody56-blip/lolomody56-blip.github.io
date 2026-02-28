@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قطار المعلومات</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky1: #1a1a2e;
+  --sky2: #16213e;
+  --gold: #f0c040;
+  --track: #5a3e1b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: linear-gradient(180deg, #0f0c29 0%, #302b63 40%, #24243e 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: #fff;
+}
+
+/* ======= HEADER ======= */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  position: relative;
+  z-index: 10;
+}
+.header h1 {
+  font-family: 'Amiri', serif;
+  font-size: clamp(2.2em, 5vw, 4em);
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(240,192,64,0.6), 2px 2px 8px rgba(0,0,0,0.5);
+  margin-bottom: 10px;
+}
+.header p {
+  font-size: clamp(1.1em, 2.5vw, 1.6em);
+  color: rgba(255,255,255,0.75);
+}
+.header-deco {
+  width: 200px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 18px auto 0;
+  border-radius: 2px;
+}
+
+/* ======= PROGRESS ======= */
+.progress-wrap {
+  max-width: 700px;
+  margin: 20px auto 30px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(240,192,64,0.3);
+  border-radius: 50px;
+  padding: 20px 35px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  backdrop-filter: blur(10px);
+}
+.prog-label { font-size:1.3em; color:var(--gold); font-weight:700; white-space:nowrap; }
+.prog-bg {
+  flex:1;
+  height:18px;
+  background: rgba(255,255,255,0.1);
+  border-radius:9px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,0.15);
+}
+.prog-bar {
+  height:100%;
+  width:0%;
+  background: linear-gradient(90deg, #f0c040, #ff8c00);
+  border-radius:9px;
+  transition: width .7s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 0 10px rgba(240,192,64,0.5);
+}
+.prog-num { font-size:1.6em; font-weight:900; color:#fff; white-space:nowrap; }
+.prog-num b { color:var(--gold); }
+
+/* ======= SCENE ======= */
+.scene {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 15px 80px;
+}
+
+/* ======= TRAIN TRACK (winding path) ======= */
+.track-svg {
+  width: 100%;
+  display: block;
+}
+
+/* ======= SMOKE ANIMATION ======= */
+.smoke-container {
+  position: absolute;
+  top: 2%;
+  right: 8%;
+  pointer-events: none;
+  z-index: 5;
+}
+.smoke-puff {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220,220,220,0.85) 0%, rgba(180,180,180,0) 70%);
+  animation: smokeRise linear infinite;
+  top: -10px;
+}
+.smoke-puff:nth-child(1) { width:28px; height:28px; left:5px; animation-duration:2.5s; animation-delay:0s; }
+.smoke-puff:nth-child(2) { width:22px; height:22px; left:0px; animation-duration:2.8s; animation-delay:.6s; }
+.smoke-puff:nth-child(3) { width:18px; height:18px; left:8px; animation-duration:3.2s; animation-delay:1.2s; }
+.smoke-puff:nth-child(4) { width:14px; height:14px; left:2px; animation-duration:2.2s; animation-delay:1.8s; }
+.smoke-puff:nth-child(5) { width:32px; height:32px; left:-5px; animation-duration:3.5s; animation-delay:2.4s; }
+@keyframes smokeRise {
+  0%   { opacity:.9; transform: translateY(0) scale(.4); }
+  50%  { opacity:.5; transform: translateY(-50px) scale(1) translateX(10px); }
+  100% { opacity:0;  transform: translateY(-120px) scale(1.8) translateX(-5px); }
+}
+
+/* ======= LOCOMOTIVE ======= */
+.loco-svg {
+  position: absolute;
+  top: 0.5%;
+  right: 3%;
+  width: clamp(120px, 18vw, 200px);
+  filter: drop-shadow(0 10px 25px rgba(0,0,0,0.6));
+  z-index: 8;
+  animation: locoRock .8s ease-in-out infinite;
+}
+@keyframes locoRock {
+  0%,100% { transform: rotate(0deg) translateY(0); }
+  50%      { transform: rotate(.5deg) translateY(-2px); }
+}
+
+/* ======= WAGONS ======= */
+.wagon-btn {
+  position: absolute;
+  cursor: pointer;
+  z-index: 10;
+  transition: filter .3s;
+}
+.wagon-btn:hover .wagon-body {
+  filter: brightness(1.25) drop-shadow(0 0 12px rgba(255,255,255,0.6));
+}
+.wagon-btn:hover .wagon-inner {
+  transform: scale(1.12) translateY(-6px);
+}
+.wagon-inner {
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  transform-origin: bottom center;
+}
+.wagon-btn.done .wagon-inner {
+  filter: brightness(.75) saturate(.8);
+}
+.wagon-btn.done .done-badge { display:flex !important; }
+
+.done-badge {
+  display: none !important;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  background: #4CAF50;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: white;
+  font-weight: bold;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  z-index: 20;
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+/* ======= CONFETTI ======= */
+.confetti-piece {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 99999;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0%   { transform: translateY(0) rotate(0deg) scale(1); opacity:1; }
+  80%  { opacity:1; }
+  100% { transform: translateY(100vh) rotate(720deg) scale(.3); opacity:0; }
+}
+
+/* ======= TUNNEL ======= */
+.tunnel-wrap {
+  position: absolute;
+  bottom: 1%;
+  left: 2%;
+  width: clamp(80px, 13vw, 130px);
+  z-index: 6;
+  filter: drop-shadow(0 8px 15px rgba(0,0,0,0.5));
+}
+
+/* ======= MODAL ======= */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 50000;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  backdrop-filter: blur(12px);
+}
+.overlay.open { display:flex; animation:fadeIn .3s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+.modal {
+  background: linear-gradient(145deg, #1a1f3a, #0d1525);
+  border: 3px solid var(--gold);
+  border-radius: 30px;
+  padding: 55px 55px 50px;
+  max-width: 820px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 0 80px rgba(240,192,64,0.25), 0 30px 80px rgba(0,0,0,0.7);
+  animation: modalIn .55s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn {
+  from { transform: scale(.65) translateY(80px); opacity:0; }
+  to   { transform: scale(1) translateY(0); opacity:1; }
+}
+.modal-close {
+  position: absolute; top:18px; left:18px;
+  width:58px; height:58px;
+  background: #e53935; border:none; border-radius:50%;
+  color:white; font-size:2.2em; font-weight:bold;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition: transform .3s, background .3s;
+  box-shadow: 0 5px 15px rgba(229,57,53,0.4);
+}
+.modal-close:hover { background:#c62828; transform: rotate(90deg) scale(1.1); }
+
+.modal-badge {
+  width:140px; height:140px; border-radius:22px;
+  display:flex; align-items:center; justify-content:center;
+  margin: 0 auto 30px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+  animation: badgePulse 2s ease-in-out infinite;
+}
+@keyframes badgePulse {
+  0%,100% { box-shadow: 0 15px 50px rgba(0,0,0,0.4); transform:scale(1); }
+  50%      { box-shadow: 0 20px 70px rgba(240,192,64,0.4); transform:scale(1.04); }
+}
+.badge-letter {
+  font-family:'Amiri',serif;
+  font-size:6em; font-weight:700;
+  color:white; line-height:1;
+  text-shadow: 2px 2px 10px rgba(0,0,0,0.4);
+}
+.modal-title {
+  font-family:'Amiri',serif;
+  font-size:clamp(2em,4vw,3.2em);
+  text-align:center;
+  margin-bottom:25px;
+  font-weight:700;
+}
+.gold-line {
+  height:3px;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin-bottom:30px; border-radius:2px;
+}
+.modal-body {
+  background: rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:18px;
+  padding:35px 40px;
+  position:relative;
+  overflow:hidden;
+}
+.modal-body::before {
+  content:'';
+  position:absolute;
+  top:0; right:0;
+  width:5px; height:100%;
+  border-radius:0 18px 18px 0;
+}
+.modal-text {
+  font-size:clamp(1.3em,2.5vw,1.85em);
+  line-height:2.2;
+  color:rgba(255,255,255,0.92);
+  text-align:right;
+}
+
+/* ======= COMPLETE ======= */
+.complete {
+  display:none;
+  max-width:700px;
+  margin:30px auto 60px;
+  background: linear-gradient(135deg, #1e3c1e, #0d2a0d);
+  border:3px solid var(--gold);
+  border-radius:28px;
+  padding:55px 40px;
+  text-align:center;
+  box-shadow: 0 0 60px rgba(240,192,64,0.3), 0 20px 60px rgba(0,0,0,0.5);
+}
+.complete.show { display:block; animation: modalIn .8s ease; }
+.complete h2 { font-family:'Amiri',serif; font-size:3.5em; color:var(--gold); margin-bottom:22px; }
+.complete p { font-size:1.7em; line-height:2; color:rgba(255,255,255,0.88); }
+
+/* ======= SCROLLBAR ======= */
+.modal::-webkit-scrollbar { width:8px; }
+.modal::-webkit-scrollbar-track { background:rgba(255,255,255,0.05); border-radius:4px; }
+.modal::-webkit-scrollbar-thumb { background:var(--gold); border-radius:4px; }
+
+/* ======= RESPONSIVE ======= */
+@media(max-width:600px){
+  .modal { padding:40px 22px 35px; }
+  .modal-badge { width:110px; height:110px; }
+  .badge-letter { font-size:4.5em; }
+  .modal-body { padding:25px 20px; }
+  .modal-text { font-size:1.35em; }
+  .progress-wrap { padding:15px 20px; gap:12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🚂 قطار المعلومات 🚂</h1>
+  <p>رحلة مع سيدنا عثمان بن عفان رضي الله عنه</p>
+  <div class="header-deco"></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="prog-label">🎯 رحلتك</div>
+  <div class="prog-bg"><div class="prog-bar" id="pBar"></div></div>
+  <div class="prog-num"><b id="pNum">0</b> / 20</div>
+</div>
+
+<p style="text-align:center;font-size:1.4em;color:var(--gold);margin-bottom:8px;font-weight:700;letter-spacing:1px;">
+  👇 اضغط على أي عربة لتكتشف معلومة جديدة
+</p>
+
+<!-- SCENE -->
+<div class="scene" id="scene">
+
+  <!-- SMOKE -->
+  <div class="smoke-container" id="smokeBox">
+    <div class="smoke-puff"></div>
+    <div class="smoke-puff"></div>
+    <div class="smoke-puff"></div>
+    <div class="smoke-puff"></div>
+    <div class="smoke-puff"></div>
+  </div>
+
+  <!-- LOCOMOTIVE SVG -->
+  <div class="loco-svg" id="locoEl">
+    <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <rect x="10" y="55" width="165" height="72" rx="14" fill="#1565C0"/>
+      <rect x="10" y="55" width="165" height="28" rx="14" fill="#1976D2"/>
+      <!-- Cab -->
+      <rect x="110" y="22" width="65" height="40" rx="9" fill="#FDD835"/>
+      <!-- Windows -->
+      <rect x="116" y="26" width="53" height="31" rx="7" fill="#B3E5FC" opacity=".9"/>
+      <!-- Chimney -->
+      <rect x="22" y="20" width="20" height="36" rx="6" fill="#b71c1c"/>
+      <ellipse cx="32" cy="20" rx="15" ry="7" fill="#8B0000"/>
+      <!-- Stripes -->
+      <rect x="10" y="95" width="165" height="8" rx="2" fill="rgba(255,255,255,0.15)"/>
+      <!-- Headlight -->
+      <ellipse cx="175" cy="79" rx="12" ry="9" fill="#FFEE58"/>
+      <ellipse cx="175" cy="79" rx="7" ry="5" fill="#fff"/>
+      <!-- Wheels -->
+      <circle cx="42"  cy="130" r="20" fill="#111" stroke="#555" stroke-width="4"/>
+      <circle cx="42"  cy="130" r="8"  fill="#777"/>
+      <circle cx="42"  cy="130" r="3"  fill="#aaa"/>
+      <circle cx="95"  cy="130" r="20" fill="#111" stroke="#555" stroke-width="4"/>
+      <circle cx="95"  cy="130" r="8"  fill="#777"/>
+      <circle cx="95"  cy="130" r="3"  fill="#aaa"/>
+      <circle cx="148" cy="130" r="16" fill="#111" stroke="#555" stroke-width="3"/>
+      <circle cx="148" cy="130" r="6"  fill="#777"/>
+      <!-- Rod connecting wheels -->
+      <rect x="35" y="126" width="120" height="7" rx="3" fill="#444"/>
+      <!-- Number plate -->
+      <rect x="140" y="58" width="32" height="18" rx="4" fill="#e53935"/>
+      <text x="156" y="71" text-anchor="middle" font-size="10" fill="white" font-weight="bold" font-family="Cairo,sans-serif">عثمان</text>
+    </svg>
+  </div>
+
+  <!-- WINDING TRACK SVG -->
+  <svg class="track-svg" id="trackSvg" viewBox="0 0 800 1080" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="2" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- Background hills -->
+    <ellipse cx="150" cy="1070" rx="200" ry="40" fill="#2d5a3d" opacity=".5"/>
+    <ellipse cx="650" cy="1070" rx="200" ry="40" fill="#2d5a3d" opacity=".5"/>
+    <ellipse cx="400" cy="1060" rx="300" ry="30" fill="#3a7a4a" opacity=".4"/>
+
+    <!-- Grass tufts -->
+    <g fill="#4a9a3a" opacity=".7">
+      <ellipse cx="120" cy="420" rx="18" ry="6"/>
+      <ellipse cx="680" cy="620" rx="15" ry="5"/>
+      <ellipse cx="350" cy="820" rx="20" ry="6"/>
+      <ellipse cx="180" cy="250" rx="12" ry="4"/>
+      <ellipse cx="600" cy="450" rx="16" ry="5"/>
+    </g>
+
+    <!-- ===== RAIL LEFT ===== -->
+    <path id="rl"
+      d="M 620,50 C 720,50 730,100 730,180
+         L 730,310 C 730,390 680,410 600,410
+         L 220,410 C 140,410 90,430 80,500
+         L 80,580 C 80,650 130,680 220,680
+         L 580,680 C 660,680 720,710 720,790
+         L 720,900 C 720,980 660,1010 580,1010
+         L 200,1010"
+      fill="none" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- ===== RAIL RIGHT ===== -->
+    <path id="rr"
+      d="M 660,50 C 760,50 770,100 770,180
+         L 770,310 C 770,400 710,450 620,450
+         L 220,450 C 130,450 50,470 40,540
+         L 40,600 C 40,680 100,720 220,720
+         L 580,720 C 670,720 760,750 760,840
+         L 760,940 C 760,1020 690,1050 580,1050
+         L 200,1050"
+      fill="none" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- ===== RAIL SHINE ===== -->
+    <path d="M 620,50 C 720,50 730,100 730,180 L 730,310 C 730,390 680,410 600,410 L 220,410 C 140,410 90,430 80,500 L 80,580 C 80,650 130,680 220,680 L 580,680 C 660,680 720,710 720,790 L 720,900 C 720,980 660,1010 580,1010 L 200,1010"
+      fill="none" stroke="rgba(200,160,60,0.4)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M 660,50 C 760,50 770,100 770,180 L 770,310 C 770,400 710,450 620,450 L 220,450 C 130,450 50,470 40,540 L 40,600 C 40,680 100,720 220,720 L 580,720 C 670,720 760,750 760,840 L 760,940 C 760,1020 690,1050 580,1050 L 200,1050"
+      fill="none" stroke="rgba(200,160,60,0.4)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+
+    <!-- ===== SLEEPERS (ties) ===== -->
+    <!-- Top vertical section -->
+    <g fill="#6b4a1e" stroke="#3a2810" stroke-width="1">
+      <rect x="622" y="65"  width="56" height="12" rx="3"/>
+      <rect x="622" y="95"  width="56" height="12" rx="3"/>
+      <rect x="622" y="125" width="56" height="12" rx="3"/>
+      <rect x="622" y="155" width="56" height="12" rx="3"/>
+      <rect x="622" y="185" width="56" height="12" rx="3"/>
+      <rect x="622" y="215" width="56" height="12" rx="3"/>
+      <rect x="622" y="245" width="56" height="12" rx="3"/>
+      <rect x="622" y="275" width="56" height="12" rx="3"/>
+      <!-- Top curve & horizontal -->
+      <rect x="590" y="420" width="12" height="48" rx="3"/>
+      <rect x="540" y="420" width="12" height="48" rx="3"/>
+      <rect x="490" y="420" width="12" height="48" rx="3"/>
+      <rect x="440" y="420" width="12" height="48" rx="3"/>
+      <rect x="390" y="420" width="12" height="48" rx="3"/>
+      <rect x="340" y="420" width="12" height="48" rx="3"/>
+      <rect x="290" y="420" width="12" height="48" rx="3"/>
+      <rect x="240" y="420" width="12" height="48" rx="3"/>
+      <!-- Left vertical -->
+      <rect x="52" y="508" width="56" height="12" rx="3"/>
+      <rect x="52" y="538" width="56" height="12" rx="3"/>
+      <rect x="52" y="568" width="56" height="12" rx="3"/>
+      <rect x="52" y="598" width="56" height="12" rx="3"/>
+      <!-- Middle horizontal -->
+      <rect x="228" y="688" width="12" height="48" rx="3"/>
+      <rect x="278" y="688" width="12" height="48" rx="3"/>
+      <rect x="328" y="688" width="12" height="48" rx="3"/>
+      <rect x="378" y="688" width="12" height="48" rx="3"/>
+      <rect x="428" y="688" width="12" height="48" rx="3"/>
+      <rect x="478" y="688" width="12" height="48" rx="3"/>
+      <rect x="528" y="688" width="12" height="48" rx="3"/>
+      <rect x="578" y="688" width="12" height="48" rx="3"/>
+      <!-- Right bottom vertical -->
+      <rect x="722" y="808" width="56" height="12" rx="3"/>
+      <rect x="722" y="848" width="56" height="12" rx="3"/>
+      <rect x="722" y="888" width="56" height="12" rx="3"/>
+      <rect x="722" y="928" width="56" height="12" rx="3"/>
+      <rect x="722" y="968" width="56" height="12" rx="3"/>
+      <!-- Bottom horizontal -->
+      <rect x="548" y="1022" width="12" height="48" rx="3"/>
+      <rect x="498" y="1022" width="12" height="48" rx="3"/>
+      <rect x="448" y="1022" width="12" height="48" rx="3"/>
+      <rect x="398" y="1022" width="12" height="48" rx="3"/>
+      <rect x="348" y="1022" width="12" height="48" rx="3"/>
+      <rect x="298" y="1022" width="12" height="48" rx="3"/>
+      <rect x="248" y="1022" width="12" height="48" rx="3"/>
+    </g>
+  </svg>
+
+  <!-- TUNNEL -->
+  <div class="tunnel-wrap">
+    <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="55" width="140" height="50" rx="0" fill="#4a3520"/>
+      <path d="M 0 55 Q 70 -15 140 55 Z" fill="#5a4025"/>
+      <path d="M 8 58 Q 70 -4 132 58" fill="none" stroke="#7a6035" stroke-width="4"/>
+      <ellipse cx="70" cy="56" rx="45" ry="32" fill="#0d0a05"/>
+      <ellipse cx="70" cy="56" rx="35" ry="24" fill="#050402"/>
+      <ellipse cx="70" cy="108" rx="70" ry="10" fill="#3a2810"/>
+      <!-- Rail exit -->
+      <rect x="45" y="75" width="50" height="5" rx="2" fill="#6b4a1e"/>
+    </svg>
+  </div>
+
+</div><!-- /scene -->
+
+<!-- COMPLETE -->
+<div class="complete" id="complete">
+  <h2>🎉 مبروك! أحسنت! 🎉</h2>
+  <p>أكملت رحلة القطار كاملة<br>وتعلمت جميع المعلومات<br>
+  <strong style="color:var(--gold)">سيدنا عثمان بن عفان رضي الله عنه</strong></p>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="onOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-badge" id="mBadge">
+      <span class="badge-letter" id="mLetter"></span>
+    </div>
+    <h2 class="modal-title" id="mTitle"></h2>
+    <div class="gold-line"></div>
+    <div class="modal-body" id="mBody">
+      <p class="modal-text" id="mText"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const INFO = [
+  {l:'ع', t:'عثمان بن عفان',       c:'#c62828', x:'هو عثمان بن عفان رضي الله عنه، الخليفة الراشد الثالث، وأحد العشرة المبشرين بالجنة. صهر النبي ﷺ لُقّب بذي النورين لأنه تزوج ابنتي النبي: رقية ثم أم كلثوم رضي الله عنهما.'},
+  {l:'خ', t:'الخليفة الراشد',       c:'#0d47a1', x:'تولى الخلافة بعد عمر بن الخطاب رضي الله عنه واستمرت 12 عاماً. في عهده توسعت الدولة الإسلامية توسعاً كبيراً وازدهرت التجارة والعمران في جميع أرجاء العالم الإسلامي.'},
+  {l:'ح', t:'الحياء الشديد',        c:'#6a1b9a', x:'كان من أشد الناس حياءً حتى قال النبي ﷺ: "ألا أستحيي ممن تستحي منه الملائكة". وحياؤه الشديد لم يمنعه من قول الحق والصدع به عند الحاجة.'},
+  {l:'ك', t:'الكرم العظيم',         c:'#1b5e20', x:'اشتهر بكرمه الفائق وسخائه العظيم. جهّز جيش العسرة من ماله كاملاً حتى قال النبي ﷺ: "ما ضرّ عثمانَ ما عمل بعد اليوم". كان ماله في خدمة الإسلام دائماً.'},
+  {l:'ج', t:'جيش العسرة',           c:'#bf360c', x:'في غزوة تبوك كان المسلمون في شُحّ شديد، فجهّز عثمان رضي الله عنه الجيش كاملاً من ماله: الخيل والإبل والسلاح والطعام. كان ذلك من أعظم أعمال البر والتضحية.'},
+  {l:'ت', t:'التجارة الناجحة',      c:'#01579b', x:'كان تاجراً ناجحاً بارعاً بدأ تقريباً من الصفر دون إرث ضخم. نجح بفضل أخلاقه وأمانته وعقله الواعي ورؤيته الثاقبة، وتجارته اقترنت دائماً بالبركة.'},
+  {l:'ص', t:'الصدق والأمانة',       c:'#004d40', x:'كان معروفاً بالصدق في المعاملة والأمانة الكاملة. هذان الخُلُقان كانا من أهم أسباب نجاحه إذ كان الناس يثقون به ويفضلون التعامل معه على غيره.'},
+  {l:'ب', t:'البداية من الصفر',     c:'#4a148c', x:'لم يرث ثروة ضخمة. بدأ من الصفر تقريباً لكنه امتلك ما هو أثمن: عقل واعٍ، وأخلاق نبيلة، وصدق تام، وأمانة كاملة، ورؤية للمستقبل.'},
+  {l:'ع', t:'العقل الواعي',         c:'#006064', x:'يمتلك عقلاً واعياً وفطنة عالية في التجارة. يعرف متى يشتري ومتى يبيع وكيف يدير أمواله بحكمة وذكاء. التفكير السليم كان من أهم أدوات نجاحه.'},
+  {l:'ر', t:'الرؤية الثاقبة',       c:'#e65100', x:'صاحب رؤية بعيدة المدى. لا يفكر في الربح السريع فقط، بل في بناء سمعة طيبة وعلاقات تجارية متينة مستدامة. كان يستثمر في المستقبل ويخطط بحكمة.'},
+  {l:'أ', t:'الأخلاق في التجارة',   c:'#880e4f', x:'أخلاقه الحميدة كانت رأس ماله الحقيقي. اللين دون ضعف، والحياء دون خجل، والكرم دون إسراف. هذه الأخلاق جعلت تجارته مباركة ومزدهرة دائماً.'},
+  {l:'ل', t:'اللين والرحمة',        c:'#1a237e', x:'كان لين الجانب رحيماً بالناس لكن لينه لم يكن ضعفاً. كان قوياً في الحق حازماً عند الحاجة، يفضل الرفق واللين في معاملاته مع الجميع.'},
+  {l:'ن', t:'النجاح الحقيقي',       c:'#3e2723', x:'النجاح الحقيقي ليس مجرد أرقام وأموال. هو الجمع بين المال الحلال والأخلاق الحميدة والبركة الإلهية والرضا النفسي. هذا ما حققه سيدنا عثمان رضي الله عنه.'},
+  {l:'م', t:'المدينة المنورة',       c:'#00695c', x:'عاش في المدينة في عهد النبي ﷺ وبعده. كان من أوائل المهاجرين ومن بُناة المجتمع الإسلامي الأول. ساهم بماله وجهده في بناء المدينة وتطويرها.'},
+  {l:'ذ', t:'ذو النورين',           c:'#37474f', x:'لُقّب بذي النورين لأنه تزوج ابنتي النبي ﷺ: رقية، ثم بعد وفاتها تزوج أختها أم كلثوم رضي الله عنهما. شرف عظيم لم يناله أحد غيره من الصحابة.'},
+  {l:'ف', t:'الفضائل والمناقب',     c:'#b71c1c', x:'من العشرة المبشرين بالجنة. جهّز جيش العسرة. اشترى بئر رومة وسبّلها للمسلمين. جمع القرآن في مصحف واحد. فضائله رضي الله عنه كثيرة وعظيمة.'},
+  {l:'ق', t:'جمع القرآن الكريم',    c:'#1b5e20', x:'في عهده تمّ جمع القرآن في مصحف واحد موحّد وتوحيد قراءته. هذا العمل حفظ القرآن من الاختلاف على مرّ العصور، وهو من أجلّ أعماله رضي الله عنه.'},
+  {l:'س', t:'السخاء والعطاء',       c:'#0d47a1', x:'كان سخياً معطاءً استثنائياً. ينفق في وجوه الخير ويساعد المحتاجين ويجهّز الجيوش ويبني المساجد. ماله كان دائماً في خدمة الإسلام والمسلمين.'},
+  {l:'ط', t:'الطبع الحميد',         c:'#4a148c', x:'كان طيب الطبع متواضعاً رغم غناه الشديد. لا يتكبر على الناس ولا يستعلي بماله. كان مثالاً رائعاً للتاجر المسلم الناجح الكريم المتواضع.'},
+  {l:'د', t:'الدروس المستفادة',     c:'#bf360c', x:'نتعلم من حياته: البداية من الصفر ممكنة بالعزم، والأخلاق أساس النجاح الحقيقي، والأمانة والصدق طريق البركة، والمال وسيلة لخدمة الدين وليس غاية في ذاته.'}
+];
+
+/* wagon positions % of scene: {x, y} follow the winding path */
+const POS = [
+  {x:58,y:1.5}, {x:70,y:9},  {x:72,y:17}, {x:72,y:26},   /* top right going down */
+  {x:62,y:37},  {x:48,y:37}, {x:34,y:37}, {x:20,y:37},   /* horizontal left      */
+  {x:6, y:46},  {x:5, y:54},                               /* left going down      */
+  {x:14,y:62},  {x:30,y:62}, {x:46,y:62}, {x:62,y:62},   /* horizontal right     */
+  {x:71,y:71},  {x:72,y:80},                               /* right going down     */
+  {x:62,y:91},  {x:47,y:91}, {x:32,y:91}, {x:17,y:91}    /* bottom horizontal    */
+];
+
+/* coupling connector positions to draw between wagons */
+const COUPLE_COLOR = 'rgba(180,140,40,0.7)';
+
+let found = 0;
+const scene = document.getElementById('scene');
+
+/* ===== Build wagons ===== */
+function makeWagon(item, i) {
+  const pos = POS[i];
+  const el = document.createElement('div');
+  el.className = 'wagon-btn';
+  el.id = 'w'+i;
+  const W = 'clamp(60px,9.5vw,88px)';
+  el.style.cssText = `left:${pos.x}%;top:${pos.y}%;`;
+
+  el.innerHTML = `
+    <div class="wagon-inner" style="position:relative;display:inline-block">
+      <svg width="${W}" height="${W}" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg" class="wagon-body">
+        <!-- Body -->
+        <rect x="4" y="6" width="92" height="72" rx="12"
+          fill="${item.c}" stroke="rgba(0,0,0,0.3)" stroke-width="3"/>
+        <!-- Top shine -->
+        <rect x="4" y="6" width="92" height="24" rx="12" fill="rgba(255,255,255,0.18)"/>
+        <!-- Bottom shadow -->
+        <rect x="4" y="64" width="92" height="14" rx="0" fill="rgba(0,0,0,0.2)"/>
+        <!-- Window box -->
+        <rect x="12" y="14" width="76" height="52" rx="9"
+          fill="rgba(255,255,255,0.93)" stroke="rgba(0,0,0,0.12)" stroke-width="1.5"/>
+        <!-- Letter -->
+        <text x="50" y="50" text-anchor="middle" dominant-baseline="middle"
+          font-family="Amiri,serif" font-size="36" font-weight="700"
+          fill="${item.c}" letter-spacing="0">${item.l}</text>
+        <!-- Left coupling hook -->
+        <rect x="0" y="38" width="6" height="10" rx="2" fill="#8B6914"/>
+        <!-- Right coupling hook -->
+        <rect x="94" y="38" width="6" height="10" rx="2" fill="#8B6914"/>
+        <!-- Left wheel -->
+        <circle cx="25" cy="101" r="14" fill="#1a1a1a" stroke="#666" stroke-width="3.5"/>
+        <circle cx="25" cy="101" r="6"  fill="#555"/>
+        <circle cx="25" cy="101" r="2"  fill="#999"/>
+        <!-- Right wheel -->
+        <circle cx="75" cy="101" r="14" fill="#1a1a1a" stroke="#666" stroke-width="3.5"/>
+        <circle cx="75" cy="101" r="6"  fill="#555"/>
+        <circle cx="75" cy="101" r="2"  fill="#999"/>
+        <!-- Axle rod -->
+        <rect x="20" y="98" width="60" height="6" rx="3" fill="#333"/>
+      </svg>
+      <!-- done badge -->
+      <div class="done-badge" style="position:absolute;top:-8px;right:-8px;">✓</div>
+    </div>`;
+
+  el.addEventListener('click', () => openModal(i));
+  scene.appendChild(el);
+}
+
+/* ===== Draw couplings between wagons ===== */
+function drawCouplings() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('trackSvg');
+  const sceneRect = scene.getBoundingClientRect();
+  const svgRect  = svg.getBoundingClientRect();
+  const vbW = 800, vbH = 1080;
+  const scaleX = vbW / svgRect.width;
+  const scaleY = vbH / svgRect.height;
+
+  for (let i = 0; i < INFO.length - 1; i++) {
+    const a = POS[i], b = POS[i+1];
+    // Convert % of scene to SVG viewBox coords
+    const ax = (a.x/100 * sceneRect.width  + (sceneRect.left - svgRect.left)) * scaleX;
+    const ay = (a.y/100 * sceneRect.height + (sceneRect.top  - svgRect.top )) * scaleY;
+    const bx = (b.x/100 * sceneRect.width  + (sceneRect.left - svgRect.left)) * scaleX;
+    const by = (b.y/100 * sceneRect.height + (sceneRect.top  - svgRect.top )) * scaleY;
+
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', ax + vbW*0.044);
+    line.setAttribute('y1', ay + vbH*0.053);
+    line.setAttribute('x2', bx + vbW*0.044);
+    line.setAttribute('y2', by + vbH*0.053);
+    line.setAttribute('stroke', COUPLE_COLOR);
+    line.setAttribute('stroke-width', '6');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('stroke-dasharray', '12,5');
+    svg.appendChild(line);
+  }
+}
+
+/* ===== Confetti burst ===== */
+const COLORS = ['#FFD700','#FF6B6B','#4ECDC4','#45B7D1','#96E6A1','#DDA0DD','#F7DC6F','#85C1E9','#F8C471','#A9DFBF'];
+function launchConfetti(x, y) {
+  for (let i = 0; i < 55; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const size = 8 + Math.random() * 10;
+    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    const shape = Math.random() > 0.5 ? '50%' : Math.random() > 0.5 ? '2px' : '0';
+    el.style.cssText = `
+      left:${x + (Math.random()-0.5)*120}px;
+      top:${y}px;
+      width:${size}px; height:${size}px;
+      background:${color};
+      border-radius:${shape};
+      animation-duration:${1.2 + Math.random()*1.5}s;
+      animation-delay:${Math.random()*0.3}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+/* ===== Open modal ===== */
+function openModal(i) {
+  const item = INFO[i];
+  const badge = document.getElementById('mBadge');
+  badge.style.background = `linear-gradient(135deg, ${item.c} 0%, ${item.c}99 100%)`;
+  document.getElementById('mLetter').textContent  = item.l;
+  document.getElementById('mTitle').textContent   = item.t;
+  document.getElementById('mTitle').style.color   = item.c;
+  document.getElementById('mText').textContent    = item.x;
+  document.getElementById('mBody').style.setProperty('--bc', item.c);
+  document.getElementById('mBody').style.borderRight = `5px solid ${item.c}`;
+  document.getElementById('overlay').classList.add('open');
+
+  const btn = document.getElementById('w'+i);
+  if (!btn.classList.contains('done')) {
+    btn.classList.add('done');
+    found++;
+    document.getElementById('pNum').textContent = found;
+    document.getElementById('pBar').style.width = (found/20*100)+'%';
+
+    /* confetti from wagon position */
+    const rect = btn.getBoundingClientRect();
+    launchConfetti(rect.left + rect.width/2, rect.top + rect.height/2);
+
+    if (found === 20) {
+      setTimeout(() => {
+        document.getElementById('complete').classList.add('show');
+        for (let j=0; j<5; j++) {
+          setTimeout(() => launchConfetti(
+            window.innerWidth/2 + (Math.random()-0.5)*300,
+            window.innerHeight/3
+          ), j*300);
+        }
+      }, 700);
+    }
+  }
+}
+
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+function onOverlay(e) { if (e.target===document.getElementById('overlay')) closeModal(); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+/* ===== INIT ===== */
+INFO.forEach((item, i) => makeWagon(item, i));
+window.addEventListener('load', () => {
+  setTimeout(drawCouplings, 200);
+});
+</script>
+</body>
+</html>
